@@ -601,6 +601,13 @@ button,.row.tap,.choice{touch-action:manipulation}
 .sheet{border-radius:38px 38px 0 0}
 .circle{transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .2s,border-color .2s}
 .circle:active{transform:scale(1.2)}
+.pend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--label2);letter-spacing:-.08px;white-space:nowrap}
+.pend i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:.42}
+.pend.solid i{opacity:1}
+
+.pend-line{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.pay-card{display:flex;align-items:center;gap:16px;padding:16px}
+.ring-pct.pay-amt{font-size:19px;letter-spacing:-.3px}
 </style>
 </head>
 <body>
@@ -727,26 +734,30 @@ function T(n,task,area){return {id:'t'+n,task:task,area:area,status:'To do',note
 var DEF={
   inputs:{robinhood:0,stepCash:0,stepSavings:0,buffer:0.10,cafTH:9.84,
     wmPay:14,wmTH:11.9,wmHrs:40,wmHoliday:8,
-    arRate:20,arHrs:40,arMissed:2,arLost:16,arOT:0,arOTRate:30,arPct:0.83,
-    asOf:'2026-11-12',weeks:8,airbnb:634.10,groceries:437,phone:20,transit:66,household:66.45,flight:376,cushion:1000,mom:0,extraFlight:376,prTH:1964,
+    arRate:19.85,arShift:10,arMissed:0,arPct:0.83,
+    asOf:'2026-11-12',weeks:8,airbnb:750,groceries:437,phone:20,transit:66,household:66.45,flight:376,cushion:1000,mom:0,extraFlight:376,prTH:1964,
     debt:0},
   scenarios:[
-    {job:'Walmart',first:'2026-11-30',last:'2027-02-09',depart:'2027-02-11',caf:80,flyHome:false,payDebt:true},
-    {job:'Ariel',first:'2026-11-30',last:'2027-02-07',depart:'2027-02-11',caf:80,flyHome:false,payDebt:true},
-    {job:'Walmart',first:'2026-11-30',last:'2027-01-30',depart:'2027-01-31',caf:80,flyHome:false,payDebt:true},
-    {job:'Ariel',first:'2026-11-30',last:'2027-01-30',depart:'2027-01-31',caf:80,flyHome:false,payDebt:true},
-    {job:'None',first:'2026-11-30',last:'2027-02-09',depart:'2027-02-11',caf:270,flyHome:false,payDebt:true}],
+    {job:'Ariel',first:'2026-12-21',last:'2027-02-09',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
+    {job:'Ariel',first:'2026-12-21',last:'2027-01-28',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
+    {job:'Ariel',first:'2026-12-21',last:'2027-01-28',depart:'2027-01-31',caf:92,flyHome:false,payDebt:true},
+    {job:'Ariel',first:'2027-01-04',last:'2027-02-09',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
+    {job:'None',first:'2026-12-21',last:'2027-02-09',depart:'2027-02-11',caf:270,flyHome:false,payDebt:true}],
   rules:{track:0,cafFrom:'2026-11-21',
-    caf:{rate:11,base:'2025-09-10',len:14,payday:null,brk:0.5,brkMin:5,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0,flagMeal:false},
+    caf:{rate:11,base:'2025-09-10',len:14,payday:8,brk:0.5,brkMin:5,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0,flagMeal:false},
     wm:{base:'2026-11-21',len:14,payday:6,brk:0,brkMin:6,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0.045,flagMeal:true},
-    ar:{base:'2026-11-30',len:7,payday:null,brk:0,brkMin:6,round:0,otAfter:40,otMult:1.5,bonus:4,bonusAt:36,ss:0.0765,city:0.02,ohio:0.009,fed:0.0645,flagMeal:false}},
+    ar:{base:'2026-11-30',len:7,payday:null,brk:0,brkMin:6,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0.0645,flagMeal:false}},
   plan:null,
   goals:{start:'2026-11-16',weekHrs:7,minMins:15,babbelDaily:1,unitsLeft:null,a2Hrs:80,remindAt:'20:00',sound:1},
   shifts:[],
   extra:[],
+  boosts:[
+    {id:'b-fiesta',name:'Fiesta Mexicana',kind:'job',on:false,done:false,rate:11,hrs:5,from:'2026-12-07',to:'2027-02-10',n:0,each:0,pct:0.8945,amount:0,notes:'Not hired yet. Turn it on once they call you back.'},
+    {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:29.78,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at 1.5×.'},
+    {id:'b-orient',name:'Paid orientation',kind:'shifts',on:false,done:false,rate:18.25,hrs:0,from:'2026-12-16',to:'2026-12-16',n:1,each:8,pct:0.83,amount:0,notes:'The 8 hours are a guess. If your plan already starts on orientation day, leave this off.'}],
   tasks:[
     T(1,'Apply to Walmart (Mount Vernon). Ask if associates can transfer to Puerto Rico stores','Work'),
-    T(2,'Contact Shannon Staffing. Ask for the Fri–Sun 36-for-40 shift + how overtime is counted','Work'),
+    T(2,'Ariel: confirm the orientation date and time (it’s paid)','Work'),
     T(4,'Ask Fiesta Mexicana about part-time (ask in Spanish!)','Work'),
     T(9,'Talk to parents: the plan, the dates, the ticket','Life'),
     T(10,'Take DIALANG + the A por el DELE self-assessment','Spanish'),
@@ -761,15 +772,18 @@ var TIMELINE=[
   ['2026-11-20','Back from Playa 🇲🇽','The grind starts','Life'],
   ['2026-11-23','Caf shifts Mon–Tue','Last caf days before Thanksgiving break (halls close Nov 24)','Work'],
   ['2026-11-26','Thanksgiving 🦃','Family day','Family'],
-  ['2026-11-30','Target start: Walmart or Ariel','Caf is open again too. Grab every shift','Work'],
+  ['2026-12-16','Ariel orientation (paid)','Then Mon–Thu nights, 10-hr shifts','Work'],
+  ['2026-12-21','Target start: Ariel','Mon–Thu nights, 10-hr shifts','Work'],
   ['2026-12-10','MVNU finals end','Caf goes dark until Jan 14. Main job carries you','Work'],
-  ['2026-12-25','Christmas 🎄','A Friday: Ariel shift lost, Walmart closed','Family'],
-  ['2027-01-01',"New Year's Day 🎆",'Also a Friday: another Ariel shift lost','Family'],
+  ['2026-12-24','Ariel shutdown starts','Closed Christmas Eve through New Year’s. No Ariel shifts','Work'],
+  ['2026-12-25','Christmas 🎄','Family day. Ariel and the caf are both closed','Family'],
+  ['2027-01-01',"New Year's Day 🎆",'Ariel is still shut down','Family'],
+  ['2027-01-04','Ariel restarts','Back to Mon–Thu nights','Work'],
   ['2027-01-14','MVNU spring classes start','Caf reopens. Pick up shifts','Work'],
   ['2027-01-31','Early option: fly to San Juan','Jan 31 scenarios (miss Feb 10, or pay to fly back)','Trip'],
   ['2027-02-10',"Brother's birthday 🎂",'The reason Feb 11 wins','Family'],
   ['2027-02-11','Fly to San Juan ✈️','Trial run starts (Feb 11 scenarios)','Trip'],
-  ['+42','Week-6 checkpoint',"No job yet? Don't extend. Rent's already paid, so ride out the 2 months and fly home",'Trip'],
+  ['+chk','Checkpoint',"No job yet with 2 weeks left? Start getting ready to come home. That's your rule",'Trip'],
   ['2027-03-28','Easter 🐣','8 weeks after a Jan 31 departure','Family'],
   ['+trial','Trial ends','Extend only if you have a job; otherwise fly home into spring','Trip'],
   ['summer','Visit Ohio','Decide on the Lifan: sell in riding season, or keep it stored','Life']
@@ -803,7 +817,7 @@ var AREAS={Work:['briefcase','--tint'],Money:['dollar','--green'],Life:['person'
 var STATUSES=['To do','In progress','Done'];
 
 /* ================= state ================= */
-var S=clone({inputs:DEF.inputs,scenarios:DEF.scenarios,rules:DEF.rules,plan:null,goals:DEF.goals,shifts:DEF.shifts,extra:DEF.extra,tasks:DEF.tasks,expenses:[],balances:[],study:[]});
+var S=clone({inputs:DEF.inputs,scenarios:DEF.scenarios,rules:DEF.rules,plan:null,goals:DEF.goals,shifts:DEF.shifts,extra:DEF.extra,boosts:DEF.boosts,tasks:DEF.tasks,expenses:[],balances:[],study:[]});
 var UI={prJob:'Caf',perJob:'Caf',tlFilter:'All'};
 var JOBS=['Walmart','Ariel','None'];
 
@@ -821,6 +835,27 @@ function mergeNums(def,src){
     else o[k]=def[k];
   });return o;
 }
+/* v3 (Dec 2026): Ariel offer confirmed. Mon–Thu nights, 10-hr shifts, $18.25 + $1.60 night differential, paid orientation,
+   shut down Dec 24 – Jan 3 (now counted automatically). Runs once on older saved settings and keeps a plan you already set for Ariel. */
+var MIGRATED=false;
+function migrate3(data){
+  var I=S.inputs,old=(data&&data.inputs)||{};
+  I.arRate=19.85;I.arShift=10;I.arMissed=0;
+  if(!('airbnb' in old)||num(old.airbnb)===634.1)I.airbnb=750;
+  var P=S.plan,keep=!!(P&&P.job==='Ariel'),oc=P&&P.caf!==null&&isFinite(+P.caf)?num(P.caf):92,f0=keep?P.first:null;
+  S.scenarios=clone(DEF.scenarios).map(function(x){if(x.job!=='None')x.caf=oc;if(f0&&x.first==='2026-12-21')x.first=f0;return x});
+  if(!keep)S.plan=Object.assign(clone(DEF.scenarios[0]),{caf:oc,setAt:n2d(todayN())});
+  S.rules.track=0;S.rules.ar.bonus=0;S.rules.ar.bonusAt=0;
+  if(S.rules.caf&&(S.rules.caf.payday===null||S.rules.caf.payday===undefined||S.rules.caf.payday===''))S.rules.caf.payday=8;
+  MIGRATED=true;
+}
+var BOOST_KINDS={job:['briefcase','--tint','Job'],shifts:['timer','--indigo','Extra shifts'],cash:['gift','--pink','One-time money']};
+function sanBoost(b){
+  var kind=BOOST_KINDS[b.kind]?b.kind:'cash',pc=b.pct;
+  return {id:String(b.id||uid()),name:String(b.name||BOOST_KINDS[kind][2]).slice(0,60),kind:kind,on:!!b.on,done:!!b.on&&!!b.done,
+    rate:num(b.rate),hrs:num(b.hrs),from:isDate(b.from)?b.from:'2026-12-21',to:isDate(b.to)?b.to:'2027-02-10',
+    n:num(b.n),each:num(b.each),pct:(pc===undefined||pc===null||pc==='')?0.85:num(pc),amount:num(b.amount),notes:String(b.notes||'')};
+}
 function applyDoc(k,data){
   data=data||{};
   if(k==='settings'){
@@ -835,6 +870,9 @@ function applyDoc(k,data){
     var pl=data.plan;
     S.plan=pl&&typeof pl==='object'&&JOBS.indexOf(pl.job)>=0&&isDate(pl.depart)?sanScenario(pl,DEF.scenarios[0]):null;
     if(S.plan&&isDate(pl.setAt))S.plan.setAt=pl.setAt;
+    if(!(num(data.v)>=3))migrate3(data);
+  }else if(k==='boosts'){
+    S.boosts=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&BOOST_KINDS[b.kind]}).map(sanBoost);
   }else if(k==='shifts'){
     S.shifts=(Array.isArray(data.items)?data.items:[]).filter(function(s){return s&&isDate(s.date)&&isTime(s.clockIn)&&isTime(s.clockOut)}).map(function(s){
       return {planned:!!s.planned,id:String(s.id||uid()),job:s.job==='Walmart'||s.job==='Ariel'?s.job:'Caf',date:s.date,clockIn:s.clockIn,mealOut:isTime(s.mealOut)?s.mealOut:'',mealIn:isTime(s.mealIn)?s.mealIn:'',clockOut:s.clockOut,notes:String(s.notes||''),brkOv:s.brkOv==='on'||s.brkOv==='off'?s.brkOv:''}});
@@ -857,15 +895,16 @@ function applyDoc(k,data){
   }
 }
 function docBody(k){
-  if(k==='settings')return {v:2,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
+  if(k==='settings')return {v:3,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
   return {v:1,items:S[k]};
 }
-function docOf(p){var h=p.split('.')[0];return ['shifts','extra','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
+function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
 /* ================= the spreadsheet math ================= */
 /*CALC-START*/
 function savings(){var i=S.inputs;return num(i.robinhood)+num(i.stepCash)+num(i.stepSavings)}
-function months(){return Math.max(0,Math.ceil(+(num(S.inputs.weeks)/4.345).toFixed(9)))}
+/* Priced by the week, not whole months: 6 weeks = about 1.4 months of rent and living costs */
+function months(){return Math.max(0,+(num(S.inputs.weeks)/4.345).toFixed(2))}
 function trip(){
   var i=S.inputs,m=months();
   var monthly=[
@@ -911,16 +950,31 @@ function cafMax(depart){
   Object.keys(wk).forEach(function(w){tot+=Math.min(40,wk[w])});
   return tot;
 }
+/* Ariel: Mon–Thu night shifts, none during the holiday shutdown */
+var AR_DAYS=[1,2,3,4],AR_CLOSED=[['2026-12-24','2027-01-03']];
+function arOpen(n){return !AR_CLOSED.some(function(r){return n>=d2n(r[0])&&n<=d2n(r[1])})}
+function arShifts(first,last){var c=0;for(var n=first;n<=last;n++)if(AR_DAYS.indexOf(wday(n))>=0&&arOpen(n))c++;return Math.max(0,c-num(S.inputs.arMissed))}
+function arHours(first,last){return arShifts(first,last)*num(S.inputs.arShift)}
+/* Income boosters: extra jobs, extra shifts and one-time money. Only the ones switched on count in the plan. */
+function boostVal(b,dep,from){
+  if(b.kind==='cash')return num(b.amount);
+  if(b.kind==='shifts')return num(b.n)*num(b.each)*num(b.rate)*num(b.pct);
+  var f=d2n(b.from),e=Math.min(d2n(b.to),dep-1);if(from!=null)f=Math.max(f,from);
+  return Math.max(0,(e-f+1)/7)*num(b.hrs)*num(b.rate)*num(b.pct);
+}
+function boostSum(dep){var o={on:0,ifs:0,nOn:0,nIf:0};S.boosts.forEach(function(b){var v=boostVal(b,dep);if(b.on){o.on+=v;o.nOn++}else{o.ifs+=v;o.nIf++}});return o}
+function scLabel(s){var dep=fmtD(d2n(s.depart),'md');if(s.job==='None')return 'Caf only · fly '+dep;return s.job+' '+fmtD(d2n(s.first),'md')+' – '+fmtD(d2n(s.last),'md')+' · fly '+dep}
 function calcScenario(s,idx){
   var i=S.inputs,first=d2n(s.first),last=d2n(s.last),dep=d2n(s.depart),none=s.job==='None';
   var weeks=none?0:(last-first+1)/7;
-  var hours=none?0:s.job==='Walmart'?weeks*num(i.wmHrs)-num(i.wmHoliday):weeks*num(i.arHrs)-num(i.arMissed)*num(i.arLost);
-  var mainTH=none?0:s.job==='Walmart'?hours*num(i.wmTH):hours*num(i.arRate)*num(i.arPct)+weeks*num(i.arOT)*num(i.arOTRate)*num(i.arPct);
-  var cafTH=num(s.caf)*num(i.cafTH);
-  var sv=savings(),before=sv+mainTH+cafTH,buffer=-before*num(i.buffer),atDep=before+buffer;
+  var hours=none?0:s.job==='Walmart'?weeks*num(i.wmHrs)-num(i.wmHoliday):arHours(first,last);
+  var mainTH=none?0:s.job==='Walmart'?hours*num(i.wmTH):hours*num(i.arRate)*num(i.arPct);
+  var cafTH=num(s.caf)*num(i.cafTH),bs=boostSum(dep);
+  var sv=savings(),before=sv+mainTH+cafTH+bs.on,buffer=-before*num(i.buffer),atDep=before+buffer;
   var tr=trip().total,xf=s.flyHome?num(i.extraFlight):0,debt=s.payDebt?num(i.debt):0,out=tr+xf+debt,left=atDep-out;
+  var leftAll=(before+bs.ifs)*(1-num(i.buffer))-out;
   var perCaf=num(i.cafTH)*(1-num(i.buffer));
-  return {i:idx,job:s.job,none:none,dep:dep,caf:num(s.caf),label:jobName(s.job)+' · '+fmtD(dep,'md'),weeks:weeks,
+  return {i:idx,job:s.job,none:none,dep:dep,caf:num(s.caf),label:scLabel(s),weeks:weeks,boost:bs.on,boostIf:bs.ifs,nOn:bs.nOn,nIf:bs.nIf,leftAll:leftAll,
     cafNeed:left<0&&perCaf>0?num(s.caf)+(-left)/perCaf:null,hours:hours,mainTH:mainTH,cafTH:cafTH,
     savings:sv,before:before,buffer:buffer,atDep:atDep,trip:tr,extraFlight:xf,debtPay:debt,out:out,left:left,
     home:num(i.cushion)+left,status:left>=0?(s.payDebt?'Debt-free + cushion':'Trip funded'):num(i.cushion)+left>=0?money(num(i.cushion)+left,0)+' back home':'Short '+money(-left,0),
@@ -1019,18 +1073,18 @@ function defaultWindow(job,depart){
   var m=S.scenarios.concat(DEF.scenarios).filter(function(s){return s.job===job&&s.depart===depart})[0];
   if(m)return {first:m.first,last:m.last};
   var dn=d2n(depart),last=dn-2;
-  if(job==='Ariel'){while(wday(last)!==0)last--}
-  return {first:'2026-11-30',last:n2d(Math.max(last,d2n('2026-11-30')))};
+  if(job==='Ariel'){while(AR_DAYS.indexOf(wday(last))<0)last--}
+  return {first:'2026-12-21',last:n2d(Math.max(last,d2n('2026-12-21')))};
 }
 function timelineItems(){
   var P=S.plan,dep=P?d2n(P.depart):d2n('2027-02-11'),out=[];
   TIMELINE.forEach(function(x){
     var n,title=x[1],why=x[2];
-    if(x[0]==='+42')n=dep+42;else if(x[0]==='+trial')n=dep+num(S.inputs.weeks)*7;else if(x[0]==='summer')n=null;else n=d2n(x[0]);
+    if(x[0]==='+chk'){var cw=Math.max(1,num(S.inputs.weeks)-2);n=dep+cw*7;title='Week-'+hrs(cw,1)+' checkpoint'}else if(x[0]==='+trial')n=dep+num(S.inputs.weeks)*7;else if(x[0]==='summer')n=null;else n=d2n(x[0]);
     if(P){
       if(title.indexOf('Early option')===0)return;
       if(title.indexOf('Fly to San Juan')===0){n=dep;why='Your plan: the trial run starts'}
-      if(title.indexOf('Target start')===0){if(P.job==='None')return;n=d2n(P.first);title='Start at '+P.job;why='First week of work. Caf is open again too. Grab every shift'}
+      if(title.indexOf('Target start')===0){if(P.job==='None')return;n=d2n(P.first);title='Start at '+P.job;why=P.job==='Ariel'?'Mon–Thu nights, '+hrs(S.inputs.arShift)+'-hr shifts':'First week of work. Caf is open again too. Grab every shift'}
     }
     out.push({n:n,title:title,why:why,type:x[3]});
   });
@@ -1065,11 +1119,33 @@ function moneyState(){
   var allowance=Math.max(0,-c.buffer),allowLeft=Math.max(0,allowance-everyday);
   var future=0,futureHrs={};
   Object.keys(Tk.jobs).forEach(function(j){var o=Tk.jobs[j],h=Math.max(0,o.planned-o.logged);futureHrs[j]=h;future+=h*o.planRate});
-  var proj=est+pending+future-allowLeft,need=Math.max(0,c.out-planned);
+  var bfut=0;S.boosts.forEach(function(b){if(b.on&&!b.done)bfut+=boostVal(b,c.dep,t)});
+  var proj=est+pending+future+bfut-allowLeft,need=Math.max(0,c.out-planned);
   return {Tk:Tk,c:c,dep:c.dep,base:base,landed:landed,paychecks:Object.keys(pays).length,pending:pending,nextPay:nextPay,
     extra:extra,spent:spent,everyday:everyday,planned:planned,today:today,week:week,byCat:byCat,est:est,
-    allowance:allowance,allowLeft:allowLeft,future:future,futureHrs:futureHrs,proj:proj,need:need,out:c.out,
-    over:proj-need,toGo:Math.max(0,c.out-planned-est),prog:c.out>0?Math.max(0,Math.min(1,(est+planned)/c.out)):0};
+    allowance:allowance,allowLeft:allowLeft,future:future,boostFuture:bfut,futureHrs:futureHrs,proj:proj,need:need,out:c.out,
+    over:proj-need,toGo:Math.max(0,c.out-planned-est),prog:c.out>0?Math.max(0,Math.min(1,(est+planned)/c.out)):0,
+    pendP:c.out>0?Math.max(0,Math.min(1-Math.max(0,Math.min(1,(est+planned)/c.out)),pending/c.out)):0};
+}
+/* Paychecks from logged shifts in the plan: paid (payday passed) vs. on the way (earned, payday still ahead) */
+function payQueue(Tk){
+  var t=Tk.today,o={paid:0,pending:0,goal:0,list:[]},by={};
+  Object.keys(Tk.jobs).forEach(function(j){var q=Tk.jobs[j];o.goal+=num(q.planned)*num(q.planRate)});
+  Tk.calcs.forEach(function(x){
+    var q=Tk.jobs[x.sh.job];if(!q||x.d<q.from||x.d>q.through)return;
+    var p=payday(x);
+    if(p<=t){o.paid+=x.th;return}
+    o.pending+=x.th;var k=p+'|'+x.sh.job,r=x.r;
+    if(!by[k]){by[k]={d:p,job:x.sh.job,th:0,h:0,guess:r.payday===null||r.payday===undefined||r.payday===''};o.list.push(by[k])}
+    by[k].th+=x.th;by[k].h+=x.paidAll;
+  });
+  o.list.sort(function(a,b){return a.d-b.d||(a.job<b.job?-1:1)});
+  return o;
+}
+function payRows(list){
+  return list.map(function(q){var jc=JOBC[q.job]||JOBC.Caf,dd=q.d-todayN();
+    return vrow(fmtD(q.d,'wmd')+(dd===1?' · tomorrow':dd>1&&dd<=6?' · in '+dd+' days':''),'+'+money(q.th),esc(q.job)+' · '+hrs(q.h,1)+' hrs'+(q.guess?' · payday estimated':''),{icon:jc[0],color:jc[1]});
+  }).join('');
 }
 function weekStartMon(n){return n-((wday(n)+6)%7)}
 function studyState(){
@@ -1103,10 +1179,10 @@ function studyState(){
 
 /* ================= persistence (artifact database + local cache) ================= */
 var LS='pr-plan-v1',LSUI='pr-plan-ui';
-var DOCS={settings:'plan/settings',shifts:'plan/shifts',extra:'plan/extra',tasks:'plan/checklist',expenses:'plan/expenses',balances:'plan/balances',study:'plan/study'};
+var DOCS={settings:'plan/settings',shifts:'plan/shifts',extra:'plan/extra',boosts:'plan/boosts',tasks:'plan/checklist',expenses:'plan/expenses',balances:'plan/balances',study:'plan/study'};
 var db=null,readOnly=false,sync={state:'connecting',at:0},W={},lastSent={},lastSeen={},preDb={},loaded={};
 function saveLocal(){try{var o={};Object.keys(DOCS).forEach(function(k){o[k]=docBody(k)});localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
-function loadLocal(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);Object.keys(DOCS).forEach(function(k){if(o&&o[k])applyDoc(k,o[k])})}catch(e){}
+function loadLocal(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);Object.keys(DOCS).forEach(function(k){if(o&&o[k])applyDoc(k,o[k])});if(MIGRATED){MIGRATED=false;saveLocal()}}catch(e){}
   try{var u=JSON.parse(localStorage.getItem(LSUI)||'{}');if(u&&TABS.indexOf(u.tab)>=0)curTab=u.tab}catch(e){}}
 function saveUI(){try{localStorage.setItem(LSUI,JSON.stringify({tab:curTab}))}catch(e){}}
 function syncText(){
@@ -1167,7 +1243,7 @@ function connect(tries){
           var w=W[k];if(w&&(w.timer||w.inflight))return;
           var data=snap.data(),str=JSON.stringify(data);
           if(str===lastSent[k]||str===lastSeen[k])return;
-          lastSeen[k]=str;applyDoc(k,clone(data));saveLocal();requestRender();
+          lastSeen[k]=str;applyDoc(k,clone(data));if(MIGRATED){MIGRATED=false;touch(k)}saveLocal();requestRender();
         },function(err){loaded[k]=true;clearTimeout(timer);setSync(err&&err.code==='revoked'?'local':'offline')});
       }catch(e){setSync('local')}
     });
@@ -1243,17 +1319,15 @@ var INPUT_SECTIONS=[
     ['wmHrs','Hours per week','hrs','Full-time'],
     ['wmHoliday','Unpaid holiday hours','hrs',"Christmas Day (store closed). Add 8 for each extra day you won't work"]]},
   {h:'Ariel via Shannon Staffing',rows:[
-    ['arRate','Hourly rate incl. shift premium','$/hr','Ariel base $18.25 + $1.60–1.90 shift premium (Adecco postings). Shannon lists $15.50–$20.40'],
-    ['arHrs','Paid hours per week','hrs','Fri–Sun 5am–5pm: work 36, get paid for 40 (Ariel posting)'],
-    ['arMissed','Missed holiday shifts','',"Christmas and New Year's Day both fall on Fridays this year"],
-    ['arLost','Paid hours lost per missed shift','hrs','The 12-hr shift + likely the 4 bonus hours that week'],
-    ['arOT','Overtime hours per week','hrs','Your friend says up to 10/week. Left at 0 to stay conservative'],
-    ['arOTRate','Overtime rate','$/hr',"~1.5× base. 'No tax on overtime' = federal deduction on the extra half only, at filing. FICA, Ohio + city still apply"],
-    ['arPct','Est. take-home','%','Estimate: ~17% withheld. Swap in your real paystub number']]},
+    ['arRate','Hourly rate incl. night differential','$/hr','Your offer: $18.25 base + $1.60 Mon–Thu night differential'],
+    ['arShift','Hours per shift','hrs','Mon–Thu nights. Ariel is shut down Dec 24 – Jan 3, so those days aren’t counted'],
+    ['arMissed','Shifts you expect to miss','','On top of the shutdown. Each one takes a whole shift off the plan'],
+    {calc:function(){var P=activePlan().s;if(P.job!=='Ariel')return ['Ariel shifts in your plan','None','Your plan isn’t using Ariel'];var a=d2n(P.first),b=d2n(P.last),n=arShifts(a,b);return ['Ariel shifts in your plan',n+' shifts',hrs(n*num(S.inputs.arShift))+' paid hrs, '+fmtD(a,'md')+' – '+fmtD(b,'md')]}},
+    ['arPct','Est. take-home','%','Estimate: ~17% withheld. Swap in your real paystub number. Extra shifts and overtime go under Boost Your Buffer on the Plan tab']]},
   {h:'Puerto Rico trip',rows:[
-    ['weeks','Trip length','wks','Your rule: extend only if you land a job'],
-    {calc:function(){return ['Airbnb months to book',months()+' mo','Calculated from trip length (booked monthly)']}},
-    ['airbnb','Airbnb per month','$',"Quisqueya #R9 quote: $1,902.30 for 3 months incl. tax = $634.10/mo avg. Re-price for an Apr 11 checkout. Under Airbnb's long-term rules, nothing is refunded once you check in"],
+    ['weeks','Trip length','wks','Your rule: no job with 2 weeks left means get ready to come home. Extend only if you land one'],
+    {calc:function(){return ['Months of rent and living costs',months()+' mo','Trip length ÷ 4.345 weeks a month. Priced by the week, not whole months']}},
+    ['airbnb','Airbnb per month','$',"The ~$600 places are gone; San Juan monthly stays run about $700–800 now. Under Airbnb's long-term rules, nothing is refunded once you check in"],
     ['groceries','Groceries & food per month','$','USDA Thrifty Food Plan (May 2026), male 14–19: $324.50/mo, +20% for living alone, +12.2% San Juan grocery premium'],
     ['phone','Phone per month','$','Your number. Check that your carrier treats Puerto Rico as domestic'],
     ['transit','Local transit per month','$','Tren Urbano $1.50/ride, bus $0.75, one fare on transfers. 22 workdays × 2 rides ≈ $66. $0 if you walk to work'],
@@ -1262,7 +1336,7 @@ var INPUT_SECTIONS=[
     ['cushion','Return cushion','$','Your rule: $1,000 waiting when you get back'],
     ['mom','Other one-time cost','$','Anything else you owe before leaving'],
     ['extraFlight','Extra round trip for Feb 10','$','Only counted when a scenario says Yes'],
-    ['prTH','Walmart PR take-home per month (est.)','$','$13/hr × 40 × 52 = $27,040/yr, minus PR income tax (~$1,406) and Social Security/Medicare (7.65%) ≈ $23,565/yr ÷ 12']]},
+    ['prTH','Walmart PR take-home per month (est.)','$','Walmart PR starts around $13/hr (Caguas posting: $13–26). $13 × 40 × 52, minus PR income tax and Social Security/Medicare ≈ $1,964/mo. Sam’s Club PR lists $15–24']]},
   {h:'School debt',rows:[['debt','School balance still owed','$',"Lower this every time you pay (and update savings too) so payments aren't counted twice."]]}
 ];
 
@@ -1458,7 +1532,7 @@ function recapPrompt(o,pv){
   lines.push('Everyday spending: '+money(o.exp)+(o.exp>0?' (= '+workTime(o.exp)+')':'')+(o.topCat?', biggest: '+catOf(o.topCat).l+' '+money(o.byCat[o.topCat]):'')+'. Last week: '+money(pv.exp)+'. Planned payments (rent, debt, flights): '+money(o.planned)+'. Extra money: '+money(o.extra)+'.');
   if(cur)lines.push('Outlook: back home with '+money(num(S.inputs.cushion)+M.over,0)+' of his '+money(S.inputs.cushion,0)+' cushion at this pace. '+Math.max(0,dep-t)+' days until he flies to San Juan.');
   var notes=o.notes.slice(0,40).map(function(n){return '- '+n.slice(0,180)}).join('\n');
-  return 'You write a short weekly recap inside the user’s phone app. They are saving up to move to San Juan, Puerto Rico, to live there (not a vacation). They work cafeteria shifts (Walmart later), study Spanish (target: A2 plus job-interview Spanish by February) and log their spending.\n\n'+
+  return 'You write a short weekly recap inside the user’s phone app. They are saving up to move to San Juan, Puerto Rico, to live there (not a vacation). They work night shifts at a factory plus some cafeteria shifts, study Spanish (target: A2 plus job-interview Spanish by February) and log their spending.\n\n'+
     'Write 3 short paragraphs, under 130 words in total. Plain text only: no headings, no markdown, no bullet points, at most one emoji. Be warm, upbeat and specific to their numbers and notes. Never shame them and never mention taxes or pre-tax pay; all amounts are take-home. Cover the week’s highlight, Spanish compared with his goal, and spending in work time. End with one small, concrete idea for next week, then one short cheering line in easy Spanish.\n\n'+
     'This week’s data:\n'+lines.join('\n')+(notes?'\n\nHis notes from the week:\n'+notes:'');
 }
@@ -1529,6 +1603,26 @@ function openICS(name,text){
   if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){window.location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(text);return}
   try{var blob=new Blob([text],{type:'text/calendar'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500)}catch(e){toast("Couldn't make the calendar file")}
 }
+function boostDesc(b,dep){
+  var s=b.kind==='job'?hrs(b.hrs)+' hrs/wk × '+money(b.rate)+' · '+fmtD(d2n(b.from),'md')+' – '+fmtD(Math.min(d2n(b.to),dep-1),'md')
+    :b.kind==='shifts'?hrs(b.n)+' × '+hrs(b.each)+'-hr shift'+(num(b.n)===1?'':'s')+' at '+money(b.rate)+'/hr':'One-time';
+  return s+' · '+(b.on?(b.done?'Counted · done':'Counted'):'What-if');
+}
+function boostSection(c){
+  var dep=c.dep;
+  var rows=S.boosts.map(function(b,i){
+    var k=BOOST_KINDS[b.kind],v=boostVal(b,dep),p='boosts.'+i+'.on';
+    return '<div class="row hi">'+tileIcon(k[0],b.on?k[1]:'--gray')+
+      '<div class="row-main tap" data-act="edit-boost" data-id="'+esc(b.id)+'" role="button" tabindex="0"><div class="row-title">'+esc(b.name)+'</div><div class="row-sub">'+esc(boostDesc(b,dep))+'</div></div>'+
+      '<div class="row-val'+(b.on?' strong g':'')+'">+'+money(v,0)+'</div>'+
+      '<button type="button" class="sw'+(animKey===p?' anim-from':'')+'" role="switch" aria-checked="'+b.on+'" aria-label="Count '+esc(b.name)+' in my plan" data-act="toggle" data-bind="'+p+'"></button></div>';
+  }).join('');
+  if(!rows)rows='<div class="row"><div class="row-main"><div class="row-sub">Add a job, extra shifts or one-time money (Christmas, eBay) to see what it does to your cushion.</div></div></div>';
+  var tn=tone(c.leftAll);
+  var top=c.nIf&&c.boostIf>0?vrow('If every what-if comes through',money(num(S.inputs.cushion)+c.leftAll,0),'Back home with this · +'+money(c.boostIf,0)+' from '+c.nIf+' what-if'+(c.nIf===1?'':'s'),{strong:true,vcls:tn.k,vst:tn.st}):'';
+  return sec('Boost your buffer',top+rows,'Switched on = counted in your plan above. Leave a booster off until it’s real: hired, on the schedule, or in your account. Tap one to edit it.',
+    {hRight:'<button type="button" class="hbtn" data-act="add-boost">Add</button>'});
+}
 var JOBC={Caf:['fork','--orange'],Walmart:['cart','--tint'],Ariel:['factory','--indigo'],None:['fork','--orange']};
 function resultCard(c){
   var pos=c.left>=0;
@@ -1551,9 +1645,10 @@ function detailView(s,P,idx,isPlan){
     toggleRow(P+'.payDebt','Pay off school debt first?',money(I.debt)+' school balance');
   var inn=vrow('Savings (after Playa)',money(c.savings))+(none?'':
     vrow('Weeks of main job',hrs(c.weeks,1)+' wks')+
-    vrow('Main job paid hours',hrs(c.hours,1)+' hrs',c.job==='Walmart'?hrs(I.wmHrs)+'/wk minus '+hrs(I.wmHoliday)+' unpaid holiday hrs':hrs(I.arHrs)+'/wk minus '+hrs(I.arMissed)+' missed shifts')+
+    vrow('Main job paid hours',hrs(c.hours,1)+' hrs',c.job==='Walmart'?hrs(I.wmHrs)+'/wk minus '+hrs(I.wmHoliday)+' unpaid holiday hrs':arShifts(d2n(s.first),d2n(s.last))+' Mon–Thu shifts × '+hrs(I.arShift)+' hrs. Skips the Dec 24 – Jan 3 shutdown')+
     vrow('Main job take-home',money(c.mainTH)))+
     vrow('Planned caf take-home',money(c.cafTH),hrs(c.caf)+' planned hrs × '+money(I.cafTH)+'. Not guaranteed')+
+    (c.nOn||c.nIf?vrow('Income boosters',money(c.boost),c.nOn+' counted'+(c.nIf?' · '+c.nIf+' what-if'+(c.nIf===1?'':'s')+' left out':'')):'')+
     (none?vrow('Most caf you could work','About '+hrs(cm)+' hrs','8 hrs on every open day before '+fmtD(c.dep,'md')+', 40 a week max. Closed '+cafClosedTxt(),{vcls:c.caf>cm?'r':''}):'')+
     vrow('Total before buffer',money(c.before))+
     vrow('Impulse buffer ('+pct(I.buffer)+')',money(c.buffer))+
@@ -1567,6 +1662,7 @@ function detailView(s,P,idx,isPlan){
     vrow('Back home with',c.home>=0?money(c.home,2):signed(c.home,2),'Your '+money(I.cushion,0)+' cushion '+(c.left>=0?'+ ':'− ')+money(Math.abs(c.left),2),{vcls:tn.k,vst:tn.st})+
     (c.cafNeed!==null?vrow('Caf hours to break even',hrs(Math.ceil(c.cafNeed))+' hrs',c.cafNeed>cm?'More than the caf can give before you fly (about '+hrs(cm)+')':none?'Fits if you get most open days':hrs(Math.ceil(c.cafNeed-c.caf))+' more than planned',{vcls:c.cafNeed>cm?'r':''}):'')+
     (c.caf>0&&!none?(function(){var z=calcScenario(Object.assign({},s,{caf:0}),idx).left;return vrow('If you get no caf hours',signed(z,2),'Planned caf hours are a goal, not a sure thing',{vcls:z>=0?'g':'r'})})():'')+
+    (c.nIf&&c.boostIf>0?vrow('If every what-if comes through',signed(c.leftAll,2),'+'+money(c.boostIf,0)+' from '+c.nIf+' booster'+(c.nIf===1?'':'s')+' you haven’t counted',{vcls:tone(c.leftAll).k,vst:tone(c.leftAll).st}):'')+
     vrow('School debt still on 0% plan',money(c.debtLeft))+
     vrow('Back home by',fmtD(c.backHome,'mdy'),'If no job comes through');
   var foot;
@@ -1610,7 +1706,7 @@ plan:function(){
   var rows=sc.map(function(c,i){
     var jc=JOBC[c.job];
     return '<div class="row tap hi" data-act="push" data-view="scenario" data-i="'+i+'" role="button" tabindex="0">'+tileIcon(jc[0],jc[1])+
-      '<div class="row-main"><div class="row-title">'+esc(comboName(c.job))+'</div><div class="row-sub">Leave '+fmtD(c.dep,'md')+' · '+hrs(c.caf)+' planned caf hrs'+(samePlan(S.scenarios[i],P)?' <span class="mini-pill">Your plan</span>':'')+'</div></div>'+
+      '<div class="row-main"><div class="row-title">'+esc(comboName(c.job))+'</div><div class="row-sub">'+(c.none?'':esc(c.job)+' '+fmtD(d2n(S.scenarios[i].first),'md')+' – '+fmtD(d2n(S.scenarios[i].last),'md')+' · ')+'Leave '+fmtD(c.dep,'md')+' · '+hrs(c.caf)+' caf hrs'+(samePlan(S.scenarios[i],P)?' <span class="mini-pill">Your plan</span>':'')+'</div></div>'+
       '<div class="row-val strong '+tcls(c.left)+'>'+signed(c.left)+'</div>'+chev()+'</div>';
   }).join('');
   var ti=todayItems(),todo=ti.filter(function(x){return x.todo}).length;
@@ -1621,7 +1717,7 @@ plan:function(){
   var nx=timelineItems().filter(function(x){return x.n!==null&&x.n>=t})[0];
   if(nx)todayRows+=vrow('Next: '+esc(nx.title),nx.n===t?'Today':(nx.n-t)+' day'+(nx.n-t===1?'':'s'),fmtD(nx.n,'wmd')+' · see the timeline',{act:'push',attrs:'data-view="timeline"',icon:'timeline',color:'--red'});
   var todaySec=sec('Today',todayRows,'',{tight:true,hRight:'<span>'+(todo?todo+' to do':'All set')+'</span>'});
-  var body=cta+todaySec+hero+tiles+
+  var body=cta+todaySec+hero+tiles+boostSection(h)+
     sec('Left over by '+(P?'plan':'scenario'),chart,'',{cls:'pad'})+
     sec('What-ifs',rows,P?'Other ways it could go. Tap one to tweak it or switch to it.':'Tap one to change its job, dates, caf hours and switches. Green is money left after the trip and the debt; red is how much you’d be short.')+
     sec('',vrow('Week in Review',null,'Hours, money and Spanish, with a recap written for you',{act:'push',attrs:'data-view="recap"',icon:'sparkles',color:'--purple'})+
@@ -1665,9 +1761,9 @@ payrules:function(){
       :'Estimated: biweekly Sat–Fri, paid the next Thursday. A 2026 payday calendar lists Dec 10, which makes Sat Nov 21 a period start. Fix it from your first stub.')+
     numRow(P+'.len','Pay period length',isA?'7 = weekly, 14 = every two weeks.':'Both are biweekly. Workweeks start on the same weekday as the pay period.','days')+
     numRow(P+'.payday','Payday','Days after the period ends. '+(isC?'Optional: add it from a stub if you want paydays listed.':isA?'Add it from your first stub.':'Friday end → Thursday payday.'),'days',{nullable:true,ph:'None'})+
-    numRow(P+'.brk',isC?'Time deducted on long shifts':'Unpaid break taken off',isC?'If you work '+hrs(r.brkMin)+'+ hours straight with no clock-out, assume a manager takes 30 min off by hand, whether or not you actually got a break.':isA?'Not known yet. The posting says work 36, paid for 40, so nothing comes off here.':'0 here: you clock out for meals, so log Meal out / Meal in instead (30 min on 6+ hr shifts, up to 1 hr on longer ones). Paid 15-min breaks aren’t logged.','hrs')+
+    numRow(P+'.brk',isC?'Time deducted on long shifts':'Unpaid break taken off',isC?'If you work '+hrs(r.brkMin)+'+ hours straight with no clock-out, assume a manager takes 30 min off by hand, whether or not you actually got a break.':isA?'Not known yet. If you clock out for a meal, log Meal out / Meal in instead.':'0 here: you clock out for meals, so log Meal out / Meal in instead (30 min on 6+ hr shifts, up to 1 hr on longer ones). Paid 15-min breaks aren’t logged.','hrs')+
     numRow(P+'.brkMin','…on shifts of at least',job==='Walmart'?'Only used to flag a 6+ hour shift with no meal punch.':isC?'Not sure if the caf’s cutoff is 5 or 6 hours, so this assumes 5 to be safe. Check a stub from a 5–6 hour shift.':'','hrs')+
-    (isA?numRow(P+'.bonusAt','Bonus kicks in after','Fri–Sun 5am–5pm: work 36, get paid for 40 (Ariel posting)','hrs/wk')+
+    (isA?numRow(P+'.bonusAt','Bonus kicks in after','Only for a 36-for-40 schedule. Your Mon–Thu nights don’t have one, so it’s 0 (off)','hrs/wk')+
       numRow(P+'.bonus','Bonus paid hours','Added on the shift where your week reaches the line above. They don’t count toward overtime.','hrs'):'')+
     numRow(P+'.round','Punch rounding','0 = exact. If a stub shows rounding (e.g., to the nearest 15 min), enter it here.','min')+
     numRow(P+'.otAfter','Overtime after','Federal rule: 1.5× pay past 40 worked hours in a workweek.','hrs/wk')+
@@ -1696,6 +1792,12 @@ hours:function(){
   var Tk=tracker(),C=Tk.jobs.Caf,M=Tk.main?Tk.jobs[Tk.main]:null,mc=M?JOBC[Tk.main]:null;
   function cell(name,o,color){return '<div class="ring-cell"><div class="ring-wrap">'+ring(o.prog,color,112,14,o.progP)+'<div class="ring-pct">'+Math.round(o.prog*100)+'<small>%</small></div></div><div class="ring-name" style="color:var('+color+')">'+name+'</div><div class="ring-main">'+hrs(o.logged,1)+' <span>of '+hrs(o.planned,1)+' hrs</span></div><div class="ring-sub">'+(o.planned>0&&o.left<=0?'Goal reached':o.plannedHrs>0?hrs(o.left,1)+' left · '+hrs(o.plannedHrs,1)+' planned':hrs(o.left,1)+' left · '+hrs(o.perWeek,1)+'/wk')+'</div></div>'}
   var rings=cell('Caf',C,'--orange')+(M?cell(Tk.main,M,mc[1]):'');
+  var Q=payQueue(Tk),earned=Q.paid+Q.pending;
+  var payCard='<div class="pay-card"><div class="ring-wrap sm">'+ring(Q.goal>0?Q.paid/Q.goal:0,'--green',104,13,Q.goal>0?Q.pending/Q.goal:0)+'<div class="ring-pct pay-amt">'+kfmt(earned)+'</div></div>'+
+    '<div class="mh-main"><div class="cap">Earned for your plan</div><div class="mh-num">'+money(earned)+'</div>'+
+    '<div class="pend-line"><span class="pend solid"><i></i>'+money(Q.paid,0)+' paid</span><span class="pend"><i></i>'+money(Q.pending,0)+' on the way</span></div>'+
+    (Q.goal>0?'<div class="row-sub" style="margin-top:4px">Out of about '+money(Q.goal,0)+' planned take-home</div>':'')+'</div></div>';
+  var paySec=sec('Your pay',payCard+payRows(Q.list),Q.pending>0?'The lighter green is pay you’ve earned but haven’t been paid yet. It’s yours, just waiting for payday.':'Take-home from the shifts you log. Pay waiting for payday shows in a lighter green.',{tight:true});
   function wk(name,o){var b=d2n(o.r.base),jc=JOBC[name];return vrow(name,hrs(o.weekHrs)+' hrs','Week of '+fmtD(o.weekStart,'md')+' ('+WD[wday(b)]+'–'+WD[wday(b+6)]+') · '+hrs(o.untilOT)+' hrs until overtime',{icon:jc[0],color:jc[1],vcls:name==='Caf'&&o.untilOT<=0?'r':''})}
   var week=wk('Caf',C)+(M?wk(Tk.main,M):'');
   var prog=!M?vrow('Caf take-home logged',money(C.th),signed(C.vsPlan,2)+' vs. the plan’s rate')+
@@ -1744,7 +1846,7 @@ hours:function(){
       '<div class="row-main"><div class="row-title">'+esc(e.source)+'</div><div class="row-sub">'+fmtD(d2n(e.date),'mdy')+(e.notes?' · '+esc(e.notes):'')+'</div></div><div class="row-val g">+'+money(e.amount)+'</div></div></div>';
   }).join(''):'<button type="button" class="row action tap" data-act="add-extra">Add Extra Money</button>';
   var noPlan=Tk.chosen?'':sec('',vrow('Set Up Your Plan',null,'Hours count toward the plan you pick. Until then they use '+esc(Tk.c.label)+'.',{act:'wizard',icon:'sparkles',color:'--tint'}),'',{tight:true});
-  var body=noPlan+sec('',punchCard(Tk),'',{cls:PUNCH?'punch':'',tight:true})+'<section class="sec tight"><div class="group rings'+(M?'':' one')+'">'+rings+'</div><div class="sec-f">Counting toward '+(Tk.chosen?'your plan, ':'')+esc(Tk.c.label)+'. Caf from '+fmtD(C.from,'md')+' to '+fmtD(C.through,'md')+(M?'; '+Tk.main+' '+fmtD(M.from,'md')+' to '+fmtD(M.through,'md'):'')+'.</div></section>'+
+  var body=noPlan+sec('',punchCard(Tk),'',{cls:PUNCH?'punch':'',tight:true})+'<section class="sec tight"><div class="group rings'+(M?'':' one')+'">'+rings+'</div><div class="sec-f">Counting toward '+(Tk.chosen?'your plan, ':'')+esc(Tk.c.label)+'. Caf from '+fmtD(C.from,'md')+' to '+fmtD(C.through,'md')+(M?'; '+Tk.main+' '+fmtD(M.from,'md')+' to '+fmtD(M.through,'md'):'')+'.</div></section>'+paySec+
     sec('This workweek',week)+
     plannedSec+
     sec('Shifts',shifts,groups.length?'Each row is one day at one job. Swipe left to delete it; tap to edit or add a shift.':'',{hRight:groups.length?'<span>'+groups.length+' day'+(groups.length===1?'':'s')+'</span>':''})+
@@ -1769,8 +1871,9 @@ periods:function(){
 money:function(){
   var M=moneyState(),t=todayN(),pos=M.over>=0,stale=t-M.base.date,Tk=M.Tk;
   var ago=stale<=0?'today':stale===1?'yesterday':stale+' days ago';
-  var hero='<div class="mh-top"><div class="ring-wrap sm">'+ring(M.prog,'--green',104,13)+'<div class="ring-pct">'+Math.round(M.prog*100)+'<small>%</small></div></div>'+
-    '<div class="mh-main"><div class="cap">In your accounts (est.)</div><div class="mh-num">'+money(M.est)+'</div><div class="row-sub">Goal '+money(M.out,0)+' by '+fmtD(M.dep,'md')+(M.toGo>0?' · '+money(M.toGo,0)+' to go':' · you have enough')+'</div></div></div>'+
+  var hero='<div class="mh-top"><div class="ring-wrap sm">'+ring(M.prog,'--green',104,13,M.pendP)+'<div class="ring-pct">'+Math.round(M.prog*100)+'<small>%</small></div></div>'+
+    '<div class="mh-main"><div class="cap">In your accounts (est.)</div><div class="mh-num">'+money(M.est)+'</div><div class="row-sub">Goal '+money(M.out,0)+' by '+fmtD(M.dep,'md')+(M.toGo>0?' · '+money(M.toGo,0)+' to go':' · you have enough')+'</div>'+
+    (M.pending>0?'<div class="pend-line"><span class="pend"><i></i>+'+money(M.pending,0)+' on the way</span>'+(M.nextPay!==null?'<span class="pend nodot">payday '+fmtD(M.nextPay,'wmd')+'</span>':'')+'</div>':'')+'</div></div>'+
     '<div class="mh-proj '+tcls(M.over)+'>'+svg(tone(M.over).ok?'check':'warn')+'<span>'+homeLine(M.over)+'</span></div>'+
     '<button type="button" class="mh-upd" data-act="add-balance">'+(stale>3?'<span class="stale">Balances updated '+ago+'</span>':'Balances updated '+ago)+' · Update</button>';
   var quick='<div class="quick" role="group" aria-label="Log an expense">'+['gas','fastfood','groceries','phone','impulse'].map(function(k){var c=CATMAP[k];
@@ -1801,11 +1904,13 @@ money:function(){
   var hrsTxt=Object.keys(M.futureHrs).map(function(j){return hrs(M.futureHrs[j],0)+' '+j}).join(' + ');
   var projRows=vrow('Now + pay on the way',money(M.est+M.pending))+
     vrow('Pay still to earn','+'+money(M.future),hrsTxt+' planned hrs left')+
+    (M.boostFuture>0?vrow('Income boosters','+'+money(M.boostFuture),'Counted ones that haven’t happened yet'):'')+
     vrow('Allowance you might still spend','−'+money(M.allowLeft))+
     vrow('Projected when you fly',money(M.proj),'',{strong:true})+
     vrow('Still needed',money(M.need),M.planned>0?'Goal minus '+money(M.planned,0)+' in planned payments made':'Trip + school debt'+(M.c.extraFlight?' + Feb 10 flight':''))+
     vrow('Back home with',num(S.inputs.cushion)+M.over>=0?money(num(S.inputs.cushion)+M.over,2):signed(num(S.inputs.cushion)+M.over,2),'Your '+money(S.inputs.cushion,0)+' cushion '+(M.over>=0?'+ ':'− ')+money(Math.abs(M.over),2)+' at this pace',{strong:true,vcls:tone(M.over).k,vst:tone(M.over).st});
   var body=sec('',hero,'',{cls:'money-hero',tight:true})+sec('',flightCard(M),'',{cls:'flight',tight:true})+quick+
+    (M.pending>0?sec('On the way',payRows(payQueue(Tk).list),'Pay you’ve already earned, waiting for payday. It’s the lighter green in the ring above.',{hRight:'<span>+'+money(M.pending,0)+'</span>'}):'')+
     sec('',allow,'Planned payments (school debt, Airbnb, flights) don’t use the allowance. They shrink your goal instead.')+
     exp+
     sec('How the estimate works',estRows,'Paychecks count once their payday passes.'+(cafGuess?' The caf payday isn’t set in Pay Rules, so it assumes a week after each pay period.':'')+' Update your balances now and then to keep it close.')+
@@ -2079,12 +2184,12 @@ var SHEETS={
       var I=S.inputs;
       if(d.step===1){
         var dep=isDate(d.depart)?d.depart:'2027-02-11',when='left over, leaving '+fmtD(d2n(dep),'md');
-        return wizHead(d,'Which job are you going for?','Your main job from Nov 30 until you fly, if you get one. Caf shifts stack on top either way.')+
+        return wizHead(d,'Which job are you going for?','Your main job from mid-December until you fly. Caf shifts stack on top either way.')+
           '<div class="choices" role="radiogroup" aria-label="Main job">'+
           choice('draft.job','Walmart',d.job,'cart','--tint','Walmart (Mount Vernon)',money(I.wmPay)+'/hr, '+hrs(I.wmHrs)+' hrs a week, about '+money(I.wmTH)+'/hr after taxes. Ask if you can transfer to a Puerto Rico store.',chMetric(wizEst(d,'Walmart',dep),when))+
-          choice('draft.job','Ariel',d.job,'factory','--indigo','Ariel via Shannon Staffing',money(I.arRate)+'/hr with shift premium. Fri–Sun, 5am–5pm: work 36, get paid for 40. About '+pct(I.arPct)+' take-home.',chMetric(wizEst(d,'Ariel',dep),when))+
+          choice('draft.job','Ariel',d.job,'factory','--indigo','Ariel via Shannon Staffing',money(I.arRate)+'/hr with the night differential. Mon–Thu nights, '+hrs(I.arShift)+'-hr shifts. Shut down Dec 24 – Jan 3. About '+pct(I.arPct)+' take-home.',chMetric(wizEst(d,'Ariel',dep),when))+
           choice('draft.job','None',d.job,'fork','--orange','Caf only','No second job. Walk in and help whenever it’s open (closed '+cafClosedTxt()+').',chMetric(wizEst(d,'None',dep),d.job==='None'&&d.cafTouched?when:'even maxing out the caf'))+
-          '</div><p class="wiz-note">Left over = savings + pay − the 10% buffer − the 8-week trip − school debt.</p>';
+          '</div><p class="wiz-note">Left over = savings + pay − the 10% buffer − the '+hrs(I.weeks)+'-week trip − school debt.</p>';
       }
       if(d.step===2){
         var f11='2027-02-11',j31='2027-01-31';
@@ -2103,7 +2208,7 @@ var SHEETS={
             sec('Caf',cafRow('draft.caf',I)+vrow('Most you could work','About '+hrs(cmx)+' hrs','8 hrs on every open day, 40 a week max',{vcls:num(d.caf)>cmx?'r':''}),'Closed '+cafClosedTxt()+'. You can walk in and offer to help any day it’s open.');}
         return wizHead(d,'When are you working?','Filled in from your what-ifs. Change them if your start date or last shift moves.')+
           sec(d.job,pillRow('draft.first','date','First week of work',wday(d2n(d.first))===1?'Monday':'Pick a Monday')+
-            pillRow('draft.last','date','Last day of work',d.job==='Ariel'?'Your last Fri–Sun shift':'')+
+            pillRow('draft.last','date','Last day of work',d.job==='Ariel'?'Your last Mon–Thu shift':'')+
             (c?vrow('That’s',hrs(c.weeks,1)+' weeks','About '+hrs(c.hours,0)+' paid hours at '+esc(d.job)):''),
             bad?'<span class="r">'+bad+'</span>':'')+
           sec('Caf',cafRow('draft.caf',I),'The hours you’re aiming for, not a guarantee. You can walk in and offer to help any day it’s open, but it’s closed Dec 10 – Jan 14.');
@@ -2263,7 +2368,7 @@ function parseImport(text){
   var st=o.settings&&typeof o.settings==='object'?clone(o.settings):{},docs={},sum=[],err='';
   ['inputs','scenarios','rules','plan'].forEach(function(k){if(k in o&&!(k in st))st[k]=o[k]});
   if(Object.keys(st).length){
-    var cur=docBody('settings'),m={v:1,inputs:Object.assign({},cur.inputs,st.inputs&&typeof st.inputs==='object'?st.inputs:{}),scenarios:Array.isArray(st.scenarios)?st.scenarios:cur.scenarios,rules:cur.rules,plan:'plan' in st?st.plan:cur.plan};
+    var cur=docBody('settings'),m={v:num(st.v)||1,inputs:Object.assign({},cur.inputs,st.inputs&&typeof st.inputs==='object'?st.inputs:{}),scenarios:Array.isArray(st.scenarios)?st.scenarios:cur.scenarios,rules:cur.rules,plan:'plan' in st?st.plan:cur.plan};
     if(st.rules&&typeof st.rules==='object'){var r=Object.assign({},cur.rules,st.rules);['caf','wm','ar'].forEach(function(j){r[j]=Object.assign({},cur.rules[j],st.rules[j]&&typeof st.rules[j]==='object'?st.rules[j]:{})});m.rules=r}
     docs.settings=m;
     var n=st.inputs&&typeof st.inputs==='object'?Object.keys(st.inputs).length:0;
@@ -2272,7 +2377,7 @@ function parseImport(text){
     if(st.rules)sum.push('pay rules');
     if(st.plan)sum.push('your plan');
   }
-  [['tasks','checklist task'],['shifts','shift'],['extra','extra money entry'],['expenses','expense'],['balances','balance update'],['study','study session']].forEach(function(x){
+  [['tasks','checklist task'],['shifts','shift'],['extra','extra money entry'],['boosts','income booster'],['expenses','expense'],['balances','balance update'],['study','study session']].forEach(function(x){
     var v=o[x[0]];if(v===undefined)return;
     var items=Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:null);
     if(!items){err='“'+x[0]+'” should be a list.';return}
@@ -2296,7 +2401,7 @@ SHEETS.import={
   },
   save:function(d){
     var r=parseImport(d.text);if(r.err)return;
-    Object.keys(r.docs).forEach(function(k){applyDoc(k,clone(r.docs[k]));touch(k)});
+    Object.keys(r.docs).forEach(function(k){applyDoc(k,clone(r.docs[k]));touch(k)});MIGRATED=false;
     toast('Imported '+r.summary[0]+(r.summary.length>1?' + more':''));
     setTimeout(maybeWizard,700);
   }
@@ -2321,6 +2426,50 @@ SHEETS.aikey={
   },
   save:function(d){try{localStorage.setItem('pr-plan-gemini',String(d.key).trim())}catch(e){}toast('Key saved. Writing your recap…');setTimeout(function(){runRecap(recapWeek())},350)},
   del:function(){try{localStorage.removeItem('pr-plan-gemini')}catch(e){}toast('Key removed')}
+};
+SHEETS.boost={
+  title:function(d){return d.id?'Edit Booster':'New Booster'},
+  hook:function(d,p){
+    if(p!=='kind'||d.id)return;
+    if(d.kind==='shifts'){d.rate=+(num(S.inputs.arRate)*1.5).toFixed(2);d.pct=num(S.inputs.arPct);if(!num(d.n))d.n=2;if(!num(d.each))d.each=10}
+    else if(d.kind==='job'){d.rate=11;d.pct=0.8945}
+  },
+  dep:function(){return d2n(activePlan().s.depart)},
+  status:function(d){
+    var dep=SHEETS.boost.dep(),v=boostVal(d,dep);if(!(v>0))return '';
+    var w=d.kind==='job'&&isDate(d.from)&&isDate(d.to)?Math.max(0,(Math.min(d2n(d.to),dep-1)-d2n(d.from)+1)/7):0;
+    return '≈ <b>+'+money(v,0)+'</b> take-home'+(w?' over '+hrs(w,1)+' weeks':'')+' · about <b>+'+money(v*(1-num(S.inputs.buffer)),0)+'</b> after your '+pct(S.inputs.buffer)+' buffer';
+  },
+  valid:function(d){
+    if(!String(d.name||'').trim())return false;
+    if(d.kind==='cash')return num(d.amount)>0;
+    if(d.kind==='shifts')return num(d.n)>0&&num(d.each)>0&&num(d.rate)>0&&num(d.pct)>0;
+    return num(d.rate)>0&&num(d.hrs)>0&&isDate(d.from)&&isDate(d.to)&&d2n(d.to)>=d2n(d.from)&&num(d.pct)>0;
+  },
+  body:function(d){
+    var ph=d.kind==='job'?'Name (Fiesta Mexicana, Sam’s Club…)':d.kind==='shifts'?'Name (Ariel overtime…)':'Name (Christmas money, eBay sale…)',pay;
+    var st='<span id="sheet-status">'+SHEETS.boost.status(d)+'</span>';
+    if(d.kind==='job')pay=sec('Pay',numRow('draft.rate','Hourly rate','Before taxes','$/hr',{ph:'0.00'})+numRow('draft.hrs','Hours per week','','hrs')+
+      pillRow('draft.from','date','Starts')+pillRow('draft.to','date','Ends','Stops counting the day before you fly')+
+      numRow('draft.pct','Take-home','About 89% for a part-time Ohio job','%'),st);
+    else if(d.kind==='shifts')pay=sec('Pay',numRow('draft.n','How many shifts','','')+numRow('draft.each','Hours each','','hrs')+
+      numRow('draft.rate','Hourly rate','Overtime is 1.5×. Ariel overtime is '+money(num(S.inputs.arRate)*1.5)+'/hr','$/hr',{ph:'0.00'})+
+      numRow('draft.pct','Take-home','About 83% at Ariel','%'),st);
+    else pay=sec('',numRow('draft.amount','Amount','After fees and shipping','$',{ph:'0.00'}),st);
+    return '<div class="seg-row">'+seg('draft.kind',[['job','Job'],['shifts','Extra shifts'],['cash','One-time']],d.kind,'wide')+'</div>'+
+      sec('','<div class="row"><input class="textin" id="f-draft-name" data-bind="draft.name" data-kind="text" placeholder="'+esc(ph)+'" value="'+esc(d.name)+'" aria-label="Name"></div>')+
+      pay+
+      sec('',toggleRow('draft.on','Count it in my plan','Leave it off until it’s real: hired, on the schedule, or in your account')+
+        (d.on?toggleRow('draft.done','Already happened','Turn on once it shows up in your logged shifts, Extra Money or balances, so the Money tab doesn’t count it twice'):''))+
+      sec('','<div class="row"><input class="textin" id="f-draft-notes" data-bind="draft.notes" data-kind="text" placeholder="Notes" value="'+esc(d.notes)+'" aria-label="Notes"></div>')+
+      (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Delete Booster</button>'):'');
+  },
+  save:function(d){
+    var b=sanBoost({id:d.id||uid(),name:String(d.name).trim(),kind:d.kind,on:!!d.on,done:!!d.done,rate:d.rate,hrs:d.hrs,from:d.from,to:d.to,n:d.n,each:d.each,pct:d.pct,amount:d.amount,notes:String(d.notes||'').trim()});
+    var i=S.boosts.findIndex(function(x){return x.id===b.id});if(i>=0)S.boosts[i]=b;else S.boosts.push(b);touch('boosts');
+    toast((i>=0?'Updated ':'Added ')+b.name+(b.on?'':' as a what-if'));
+  },
+  del:function(d){delItem('boosts',d.id,'Booster deleted')}
 };
 SHEETS.expense={
   title:function(d){return d.id?'Edit Expense':'New Expense'},
@@ -2549,7 +2698,7 @@ function openSheet(kind,draft){
 function openWizard(){
   var P=S.plan,d;
   if(P)d={step:1,job:P.job,depart:P.depart,depMode:P.depart==='2027-02-11'?'feb11':P.depart==='2027-01-31'?'jan31':'custom',first:P.first,last:P.last,caf:P.caf,payDebt:P.payDebt,flyHome:P.flyHome,datesTouched:false,cafTouched:true};
-  else d={step:1,job:'',depart:'',depMode:'',first:'2026-11-30',last:'',caf:80,payDebt:true,flyHome:false,datesTouched:false};
+  else d={step:1,job:'',depart:'',depMode:'',first:'2026-12-21',last:'',caf:92,payDebt:true,flyHome:false,datesTouched:false};
   openSheet('wizard',d);
 }
 function renderSheet(){
@@ -2731,6 +2880,8 @@ var A={
     setTimeout(function(){var sc=$('.sheet-scroll'),secs=$$('.sheet-scroll .sec'),el=secs[d.blocks.length];if(sc&&el)sc.scrollTo({top:Math.max(0,el.offsetTop-80),behavior:'smooth'})},30);
   },
   'shift-del-block':function(t){var d=sheet&&sheet.draft;if(!d||d.blocks.length<2)return;d.blocks.splice(+t.dataset.i,1);renderSheet()},
+  'add-boost':function(){var dep=d2n(activePlan().s.depart),t=todayN();openSheet('boost',{id:null,kind:'job',name:'',on:false,done:false,rate:11,hrs:5,from:n2d(t),to:n2d(Math.max(t,dep-1)),n:2,each:10,pct:0.8945,amount:'',notes:''})},
+  'edit-boost':function(t){var b=S.boosts.filter(function(x){return x.id===t.dataset.id})[0];if(b)openSheet('boost',clone(b))},
   'add-extra':function(){openSheet('extra',{id:null,date:n2d(todayN()),source:'eBay sale',amount:'',notes:''})},
   'edit-extra':function(t){var e=S.extra.filter(function(x){return x.id===t.dataset.id})[0];if(e)openSheet('extra',clone(e))},
   'add-task':function(){openSheet('task',{id:null,task:'',area:'Trip',status:'To do',notes:'',due:'',hasDue:false})},
