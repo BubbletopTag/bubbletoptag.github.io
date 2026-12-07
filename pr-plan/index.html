@@ -608,6 +608,12 @@ button,.row.tap,.choice{touch-action:manipulation}
 .pend-line{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
 .pay-card{display:flex;align-items:center;gap:16px;padding:16px}
 .ring-pct.pay-amt{font-size:19px;letter-spacing:-.3px}
+.fbar{height:4px;border-radius:2px;background:var(--fill);margin-top:7px;max-width:200px;overflow:hidden}
+.fbar i{display:block;height:100%;border-radius:2px}
+.pend.shelf i{background:none;border:2px dotted var(--green);opacity:1;box-sizing:border-box}
+.pill-btn.lite{background:var(--fill);color:var(--tint)}
+.sell-top .row-title{font-weight:600}
+a.row{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
@@ -680,6 +686,7 @@ function setPath(o,p,v){var ks=p.split('.'),a=o;for(var i=0;i<ks.length-1;i++){i
 /* ================= icons (SF Symbol-like) ================= */
 var PR_SVG='<svg class="hero-pr" viewBox="0 0 300 93.2" aria-hidden="true"><path d="M283.2 25.9L288.9 28.6L295.3 26.9L300.0 31.7L291.1 36.5L284.7 33.9L283.2 25.9ZM248.4 61.8L274.2 54.6L292.6 58.9L283.2 62.3L272.1 63.3L266.3 66.4L262.1 64.8L253.2 67.1L248.4 61.8ZM245.8 19.1L249.5 21.0L249.5 26.8L245.8 19.1ZM0.0 23.1L7.9 20.7L16.8 14.2L14.7 5.8L18.4 1.6L25.8 0.0L36.3 0.8L45.3 4.1L71.6 3.8L82.1 6.8L94.7 3.3L104.2 4.0L117.4 7.3L121.6 4.6L136.3 4.6L150.5 7.3L158.9 7.2L162.6 9.7L165.8 6.5L185.3 11.1L187.4 8.6L196.8 11.0L200.0 10.1L216.3 14.5L223.7 21.0L227.4 19.2L230.0 22.8L235.3 23.6L242.6 20.7L240.0 26.0L241.6 37.1L248.4 41.1L244.7 46.8L238.9 44.3L240.5 48.0L235.3 47.7L231.6 52.0L224.7 51.8L218.9 59.7L215.3 70.7L211.1 71.5L210.5 77.3L197.4 83.4L189.5 84.6L183.2 83.0L179.5 86.6L174.2 84.9L163.2 90.6L157.9 89.4L153.2 93.2L148.9 92.0L139.5 83.3L133.2 84.6L129.5 89.1L118.4 81.2L114.2 81.2L101.1 85.5L93.7 82.3L87.4 84.9L74.2 78.6L70.5 83.8L63.2 87.4L52.1 87.8L45.8 90.2L41.6 84.7L30.5 83.7L24.7 87.9L14.7 85.4L8.4 87.0L8.9 80.0L14.2 75.8L8.4 74.3L10.0 65.6L12.6 63.6L13.2 53.7L16.8 49.6L11.6 36.2L4.7 33.4L0.0 23.1Z"/></svg>';
 var IC={
+  broom:'<path d="M19 5l-6.4 6.4"/><path d="M9.5 8.3l6.2 6.2-2.2 2.2c-2.5 2.5-6 3.7-9.7 3.5-.2-3.7 1-7.2 3.5-9.7z"/><path d="M7.6 14.6l-2.1 2.1M10.3 16.9l-1.7 1.7"/>',
   plan:'<path d="M4 20V11M9.3 20V5M14.7 20v-6M20 20V8"/>',
   hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   budget:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
@@ -730,6 +737,7 @@ var IC={
 function svg(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
 
 /* ================= data from Puerto_Rico_Plan.xlsx ================= */
+var LIC_NOTE='Puerto Rico has no motorcycle-only license. Under 21 the BMV needs 24 hrs of driver’s ed (online is OK) + 8 hrs with an instructor, then 50 logged practice hours (10 at night) with a driver 21+. No wait time on the temps.';
 function T(n,task,area){return {id:'t'+n,task:task,area:area,status:'To do',notes:'',due:''}}
 var DEF={
   inputs:{robinhood:0,stepCash:0,stepSavings:0,buffer:0.10,cafTH:9.84,
@@ -756,17 +764,16 @@ var DEF={
     {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:29.78,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at 1.5×.'},
     {id:'b-orient',name:'Paid orientation',kind:'shifts',on:false,done:false,rate:18.25,hrs:0,from:'2026-12-16',to:'2026-12-16',n:1,each:8,pct:0.83,amount:0,notes:'The 8 hours are a guess. If your plan already starts on orientation day, leave this off.'}],
   tasks:[
-    T(1,'Apply to Walmart (Mount Vernon). Ask if associates can transfer to Puerto Rico stores','Work'),
-    T(2,'Ariel: confirm the orientation date and time (it’s paid)','Work'),
-    T(4,'Ask Fiesta Mexicana about part-time (ask in Spanish!)','Work'),
-    T(9,'Talk to parents: the plan, the dates, the ticket','Life'),
-    T(10,'Take DIALANG + the A por el DELE self-assessment','Spanish'),
-    T(11,'Start Google IT Support in Spanish (or NetAcad in Spanish)','Spanish'),
+    Object.assign(T(16,'Get my Ohio driver’s license','Life'),{notes:LIC_NOTE}),
+    T(9,'Tell my parents the plan','Life'),
     T(12,'Store the Lifan: battery tender, fuel stabilizer, storage insurance','Life'),
-    T(13,'Book the Airbnb after school is paid (free cancellation until Jan 12). Ask about a washer + kitchen','Trip'),
+    Object.assign(T(10,'Take the DIALANG Spanish test (free)','Spanish'),{notes:'dialangweb.lancaster.ac.uk'}),
+    T(11,'Optional: Google IT Support in Spanish','Spanish'),
+    Object.assign(T(13,'Book the Airbnb','Trip'),{notes:'Ask about a washer and kitchen'}),
     T(14,'Book CMH ↔ SJU flights','Trip'),
-    T(15,'Apply to PR jobs online 2–3 weeks before leaving','Trip'),
-    T(16,"Optional: Ohio driver's license + motorcycle endorsement",'Life')]
+    Object.assign(T(15,'Apply to PR jobs online','Trip'),{due:'2027-01-21'})],
+  sell:[],
+  spots:[{id:'c1',name:'Desk',every:7,last:''},{id:'c2',name:'Floor',every:7,last:''},{id:'c3',name:'Shelves',every:14,last:''},{id:'c4',name:'Closet',every:14,last:''}]
 };
 var TIMELINE=[
   ['2026-11-20','Back from Playa 🇲🇽','The grind starts','Life'],
@@ -817,7 +824,7 @@ var AREAS={Work:['briefcase','--tint'],Money:['dollar','--green'],Life:['person'
 var STATUSES=['To do','In progress','Done'];
 
 /* ================= state ================= */
-var S=clone({inputs:DEF.inputs,scenarios:DEF.scenarios,rules:DEF.rules,plan:null,goals:DEF.goals,shifts:DEF.shifts,extra:DEF.extra,boosts:DEF.boosts,tasks:DEF.tasks,expenses:[],balances:[],study:[]});
+var S=clone({inputs:DEF.inputs,scenarios:DEF.scenarios,rules:DEF.rules,plan:null,goals:DEF.goals,shifts:DEF.shifts,extra:DEF.extra,boosts:DEF.boosts,sell:DEF.sell,spots:DEF.spots,tasks:DEF.tasks,expenses:[],balances:[],study:[]});
 var UI={prJob:'Caf',perJob:'Caf',tlFilter:'All'};
 var JOBS=['Walmart','Ariel','None'];
 
@@ -856,6 +863,34 @@ function sanBoost(b){
     rate:num(b.rate),hrs:num(b.hrs),from:isDate(b.from)?b.from:'2026-12-21',to:isDate(b.to)?b.to:'2027-02-10',
     n:num(b.n),each:num(b.each),pct:(pc===undefined||pc===null||pc==='')?0.85:num(pc),amount:num(b.amount),notes:String(b.notes||'')};
 }
+var SELL_ST=[['pile','Pile','--gray'],['listed','Listed','--tint'],['sold','Sold','--orange'],['paid','Paid out','--green']],SELL_MAP={};
+SELL_ST.forEach(function(s){SELL_MAP[s[0]]=s});
+function sanSell(x){
+  var st=SELL_MAP[x.status]?x.status:'pile';
+  return {id:String(x.id||uid()),name:String(x.name||'Item').slice(0,80),status:st,price:num(x.price),net:num(x.net),
+    listedOn:isDate(x.listedOn)?x.listedOn:'',soldOn:isDate(x.soldOn)?x.soldOn:'',paidOn:isDate(x.paidOn)?x.paidOn:'',paidAt:num(x.paidAt),
+    notes:String(x.notes||''),at:num(x.at)||Date.now()};
+}
+function sanSpot(x){return {id:String(x.id||uid()),name:String(x.name||'Spot').slice(0,40),every:Math.max(1,Math.round(num(x.every)||7)),last:isDate(x.last)?x.last:''}}
+/* One-time cleanup of the old checklist: drop what's no longer real, keep the wording plain */
+function cleanTasks(list){
+  var out=[];
+  list.forEach(function(x){
+    var s=x.task;
+    if(/^Apply to Walmart/i.test(s)||/^Contact Shannon Staffing/i.test(s)||/label writer/i.test(s))return;
+    if(/^Talk to parents/i.test(s))x.task='Tell my parents the plan';
+    else if(/^Pay off the NCSC balance/i.test(s)){x.task='Pay off NCSC';if(!isDate(x.due))x.due='2026-12-18';if(!x.notes)x.notes='Partial payments work'}
+    else if(/DIALANG/.test(s)){x.task='Take the DIALANG Spanish test (free)';if(!x.notes)x.notes='dialangweb.lancaster.ac.uk'}
+    else if(/^Start Google IT Support/i.test(s))x.task='Optional: Google IT Support in Spanish';
+    else if(/^Optional: Ohio driver/i.test(s)){x.task='Get my Ohio driver’s license';if(!x.notes)x.notes=LIC_NOTE}
+    else if(/^Book the Airbnb/i.test(s)){x.task='Book the Airbnb';if(!x.notes)x.notes='After NCSC is paid. Free cancellation until Jan 12. Ask about a washer and kitchen.'}
+    else if(/^Apply to PR jobs online/i.test(s)){x.task='Apply to PR jobs online';if(!isDate(x.due))x.due='2027-01-21'}
+    out.push(x);
+  });
+  var li=out.findIndex(function(x){return /Ohio driver/.test(x.task)}),fi=out.findIndex(function(x){return x.area==='Life'});
+  if(li>fi&&fi>=0)out.splice(fi,0,out.splice(li,1)[0]);
+  return out;
+}
 function applyDoc(k,data){
   data=data||{};
   if(k==='settings'){
@@ -871,6 +906,10 @@ function applyDoc(k,data){
     S.plan=pl&&typeof pl==='object'&&JOBS.indexOf(pl.job)>=0&&isDate(pl.depart)?sanScenario(pl,DEF.scenarios[0]):null;
     if(S.plan&&isDate(pl.setAt))S.plan.setAt=pl.setAt;
     if(!(num(data.v)>=3))migrate3(data);
+  }else if(k==='sell'){
+    S.sell=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSell);
+  }else if(k==='spots'){
+    S.spots=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSpot);
   }else if(k==='boosts'){
     S.boosts=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&BOOST_KINDS[b.kind]}).map(sanBoost);
   }else if(k==='shifts'){
@@ -882,6 +921,7 @@ function applyDoc(k,data){
   }else if(k==='tasks'){
     S.tasks=(Array.isArray(data.items)?data.items:[]).filter(function(t){return t&&t.task}).map(function(t){
       return {id:String(t.id||uid()),task:String(t.task),area:String(t.area||'Life'),status:STATUSES.indexOf(t.status)>=0?t.status:'To do',notes:String(t.notes||''),due:isDate(t.due)?t.due:''}});
+    if(!(num(data.v)>=2)){S.tasks=cleanTasks(S.tasks);MIGRATED=true}
   }else if(k==='expenses'){
     S.expenses=(Array.isArray(data.items)?data.items:[]).filter(function(e){return e&&isDate(e.date)&&num(e.amount)>0}).map(function(e){
       return {id:String(e.id||uid()),date:e.date,cat:CATMAP[e.cat]?e.cat:'other',amount:num(e.amount),notes:String(e.notes||''),at:num(e.at)}});
@@ -896,9 +936,9 @@ function applyDoc(k,data){
 }
 function docBody(k){
   if(k==='settings')return {v:3,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:1,items:S[k]};
+  return {v:k==='tasks'?2:1,items:S[k]};
 }
-function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
+function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
 /* ================= the spreadsheet math ================= */
 /*CALC-START*/
@@ -1047,7 +1087,7 @@ function tracker(){
     o.vsPlan=o.th-o.logged*o.planRate;
     o.untilOT=Math.max(0,num(o.r.otAfter)-o.weekHrs);
   });
-  var extra=S.extra.reduce(function(a,e){return a+num(e.amount)},0);
+  var extra=allExtra().reduce(function(a,e){return a+num(e.amount)},0)+sellState().sold;
   var cafThr=thr(jobs.Caf.r),mainThr=main?thr(jobs[main].r):0;
   var extraCaf=main?Math.max(0,jobs.Caf.logged-jobs.Caf.planned):0;
   var covered=mainThr>0?(extraCaf*cafThr+extra)/mainThr:0;
@@ -1094,7 +1134,15 @@ function timelineItems(){
 function payday(c){var r=c.r,len=num(r.len)||14,off=(r.payday===null||r.payday===undefined||r.payday==='')?7:num(r.payday);return c.period+len-1+off}
 function catOf(k){return CATMAP[k]||CATMAP.other}
 function afterBase(e,base){var d=d2n(e.date);return d>base.date||(d===base.date&&num(e.at)>base.at)}
+/* Sold-but-not-paid-out eBay money is on the way, like a paycheck. Listed and pile items are only on your shelf. */
 function moneyState(){
+  var M=moneyState0(),ss=sellState(),c=M.c;
+  M.ss=ss;M.payPending=M.pending;M.sellPending=ss.sold;M.pending+=ss.sold;M.proj+=ss.sold;M.over+=ss.sold;M.shelf=ss.shelf;
+  M.pendP=c.out>0?Math.max(0,Math.min(1-M.prog,M.pending/c.out)):0;
+  M.shelfP=c.out>0?Math.max(0,Math.min(1-M.prog-M.pendP,ss.shelf/c.out)):0;
+  return M;
+}
+function moneyState0(){
   var t=todayN(),Tk=tracker(),c=Tk.c;
   var checks=S.balances.filter(function(b){return d2n(b.date)<=t}).sort(function(a,b){return (d2n(b.date)-d2n(a.date))||(num(b.at)-num(a.at))});
   var b0=checks[0];
@@ -1106,7 +1154,7 @@ function moneyState(){
     if(p>base.date&&p<=t){landed+=x.th;pays[x.sh.job+p]=1}
     else if(p>t){pending+=x.th;if(nextPay===null||p<nextPay)nextPay=p}
   });
-  var extra=0;S.extra.forEach(function(e){if(d2n(e.date)<=t&&afterBase(e,base))extra+=num(e.amount)});
+  var extra=0;allExtra().forEach(function(e){if(d2n(e.date)<=t&&afterBase(e,base))extra+=num(e.amount)});
   var spent=0,everyday=0,planned=0,today=0,week=0,byCat={};
   S.expenses.forEach(function(e){
     var d=d2n(e.date),a=num(e.amount),cat=catOf(e.cat);
@@ -1126,6 +1174,34 @@ function moneyState(){
     allowance:allowance,allowLeft:allowLeft,future:future,boostFuture:bfut,futureHrs:futureHrs,proj:proj,need:need,out:c.out,
     over:proj-need,toGo:Math.max(0,c.out-planned-est),prog:c.out>0?Math.max(0,Math.min(1,(est+planned)/c.out)):0,
     pendP:c.out>0?Math.max(0,Math.min(1-Math.max(0,Math.min(1,(est+planned)/c.out)),pending/c.out)):0};
+}
+/* ===== sell pile + cleaning ===== */
+function sellState(){
+  var o={pile:0,listed:0,sold:0,paid:0,nPile:0,nListed:0,nSold:0,nPaid:0,listedToday:0},td=n2d(todayN());
+  S.sell.forEach(function(x){
+    if(x.listedOn===td)o.listedToday++;
+    if(x.status==='pile'){o.nPile++;o.pile+=num(x.price)}
+    else if(x.status==='listed'){o.nListed++;o.listed+=num(x.price)}
+    else if(x.status==='sold'){o.nSold++;o.sold+=num(x.net)}
+    else{o.nPaid++;o.paid+=num(x.net)}
+  });
+  o.shelf=o.pile+o.listed;return o;
+}
+/* Paid-out sales count as extra money, dated the day they were paid out */
+function allExtra(){
+  return S.extra.concat(S.sell.filter(function(x){return x.status==='paid'&&isDate(x.paidOn)&&num(x.net)>0}).map(function(x){
+    return {id:'sell-'+x.id,sell:x.id,date:x.paidOn,source:'eBay sale',amount:num(x.net),notes:x.name,at:num(x.paidAt)}}));
+}
+function sellJob(){var P=S.plan;return P&&P.job==='Ariel'?'Ariel':workJob()}
+function sellHrs(v){
+  var j=sellJob(),r=thr(rule(j));if(!(r>0)||!(v>0))return '';
+  var h=v/r,t=h<1?Math.max(1,Math.round(h*60))+' min':(h<10?Math.round(h*2)/2:Math.round(h))+' hr'+(h<1.25?'':'s');
+  return t+(j==='Caf'?' of caf':' at '+j);
+}
+function compsUrl(q){return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(String(q||'').trim())+'&LH_Sold=1&LH_Complete=1'}
+function spotState(x,t){
+  var last=isDate(x.last)?d2n(x.last):null,ev=Math.max(1,num(x.every)||7),days=last===null?null:t-last;
+  return {days:days,ev:ev,f:last===null?0:Math.max(0,1-days/ev),due:last===null||days>=ev};
 }
 /* Paychecks from logged shifts in the plan: paid (payday passed) vs. on the way (earned, payday still ahead) */
 function payQueue(Tk){
@@ -1179,7 +1255,7 @@ function studyState(){
 
 /* ================= persistence (artifact database + local cache) ================= */
 var LS='pr-plan-v1',LSUI='pr-plan-ui';
-var DOCS={settings:'plan/settings',shifts:'plan/shifts',extra:'plan/extra',boosts:'plan/boosts',tasks:'plan/checklist',expenses:'plan/expenses',balances:'plan/balances',study:'plan/study'};
+var DOCS={settings:'plan/settings',shifts:'plan/shifts',extra:'plan/extra',boosts:'plan/boosts',sell:'plan/sell',spots:'plan/clean',tasks:'plan/checklist',expenses:'plan/expenses',balances:'plan/balances',study:'plan/study'};
 var db=null,readOnly=false,sync={state:'connecting',at:0},W={},lastSent={},lastSeen={},preDb={},loaded={};
 function saveLocal(){try{var o={};Object.keys(DOCS).forEach(function(k){o[k]=docBody(k)});localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function loadLocal(){try{var raw=localStorage.getItem(LS);if(!raw)return;var o=JSON.parse(raw);Object.keys(DOCS).forEach(function(k){if(o&&o[k])applyDoc(k,o[k])});if(MIGRATED){MIGRATED=false;saveLocal()}}catch(e){}
@@ -1287,11 +1363,17 @@ function seg(path,opts,cur,cls){
     opts.map(function(o,k){return '<button type="button" data-act="seg" data-bind="'+path+'" data-val="'+esc(o[0])+'" data-idx="'+k+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>'}).join('')+'</div>';
 }
 function stepper(path,step,min,label){return '<div class="stepper" role="group" aria-label="'+esc(label||'Adjust')+'"><button type="button" data-act="step" data-bind="'+path+'" data-d="'+(-step)+'" data-min="'+(min||0)+'" aria-label="Decrease">−</button><i></i><button type="button" data-act="step" data-bind="'+path+'" data-d="'+step+'" data-min="'+(min||0)+'" aria-label="Increase">+</button></div>'}
-function ring(p,color,size,w,p2){
+function dotArc(c,r,w,color,a,p3){
+  p3=Math.min(1-a,Math.max(0,p3||0));if(p3<0.004)return '';
+  var C=2*Math.PI*r,s=a+(a>0?w*0.75/C:0),e=Math.min(0.999,Math.max(a+p3,s+w*1.5/C));if(s>=e)return '';
+  var pt=function(f){var th=f*2*Math.PI-Math.PI/2;return (c+r*Math.cos(th)).toFixed(2)+' '+(c+r*Math.sin(th)).toFixed(2)};
+  return '<path d="M'+pt(s)+' A'+r.toFixed(2)+' '+r.toFixed(2)+' 0 '+(e-s>0.5?1:0)+' 1 '+pt(e)+'" fill="none" style="stroke:var('+color+');opacity:.8" stroke-width="'+(w*0.42).toFixed(1)+'" stroke-linecap="round" stroke-dasharray="0 '+(w*0.72).toFixed(1)+'"/>';
+}
+function ring(p,color,size,w,p2,p3){
   size=size||112;w=w||14;var r=(size-w)/2,C=2*Math.PI*r,c=size/2;p=Math.min(1,Math.max(0,p||0));p2=Math.min(1-p,Math.max(0,p2||0));
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" style="stroke:var('+color+');opacity:.2" stroke-width="'+w+'"/>'+
     (p>0?'<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" style="stroke:var('+color+')" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,p)).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 '+c+' '+c+')"/>':'')+
-    (p2>0?'<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" style="stroke:var('+color+');opacity:.42" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(C*p2).toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-C*p).toFixed(2)+'" transform="rotate(-90 '+c+' '+c+')"/>':'')+'</svg>';
+    (p2>0?'<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" style="stroke:var('+color+');opacity:.42" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(C*p2).toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-C*p).toFixed(2)+'" transform="rotate(-90 '+c+' '+c+')"/>':'')+dotArc(c,r,w,color,p+p2,p3)+'</svg>';
 }
 function stackBar(segs,total,marker,markerLabel){
   segs=segs.filter(function(s){return s.v>0});
@@ -1491,7 +1573,7 @@ function weekData(ws){
     if(e.notes)o.notes.push(fmtD(d,'wmd')+' Spanish ('+actOf(e.act).l+', '+num(e.mins)+' min): '+e.notes)});
   S.expenses.forEach(function(e){var d=d2n(e.date),c=catOf(e.cat);if(d<ws||d>we)return;if(c.planned)o.planned+=num(e.amount);else{o.exp+=num(e.amount);o.byCat[c.k]=(o.byCat[c.k]||0)+num(e.amount)}
     if(e.notes)o.notes.push(fmtD(d,'wmd')+' spent '+money(e.amount)+' ('+c.l+'): '+e.notes)});
-  S.extra.forEach(function(e){var d=d2n(e.date);if(d<ws||d>we)return;o.extra+=num(e.amount);if(e.notes)o.notes.push(fmtD(d,'wmd')+' extra money '+money(e.amount)+': '+e.notes)});
+  allExtra().forEach(function(e){var d=d2n(e.date);if(d<ws||d>we)return;o.extra+=num(e.amount);if(e.notes)o.notes.push(fmtD(d,'wmd')+' extra money '+money(e.amount)+': '+e.notes)});
   var top=function(m){var k=null;Object.keys(m).forEach(function(x){if(k===null||m[x]>m[k])k=x});return k};
   o.bestDay=top(o.day);o.bestSp=top(o.spDay);o.topCat=top(o.byCat);o.topAct=top(o.byAct);
   o.spDays=Object.keys(o.spDay).filter(function(k){return o.spDay[k]>=num(S.goals.minMins)}).length;
@@ -1579,6 +1661,7 @@ function todayItems(){
   var sDone=St.today>=St.dayGoal;
   items.push({icon:'chat',color:'--green',title:'Spanish today',sub:sDone?'Goal done':St.today>=num(S.goals.minMins)?'Today counts. Goal is '+St.dayGoal+' min':'Goal '+St.dayGoal+' min · '+num(S.goals.minMins)+' min counts the day',val:fmtMins(St.today),act:'tab',attrs:'data-tab="spanish"',done:sDone,todo:!sDone});
   if(wday(t)===0){var rw=weekData(weekStartMon(t));items.push({icon:'sparkles',color:'--purple',title:'Your week in review',sub:money(rw.th,0)+' earned · '+fmtMins(rw.sp)+' of Spanish'+(RECAPS[weekStartMon(t)]?' · recap ready':''),act:'push',attrs:'data-view="recap"',todo:false})}
+  todayExtras(items,t);
   if(t>=d2n('2026-11-20')){
     var stale=t-M.base.date;
     if(stale>7)items.push({icon:'wallet',color:'--green',title:'Update balances',sub:'Last updated '+stale+' days ago',act:'add-balance',todo:true});
@@ -1838,8 +1921,9 @@ hours:function(){
       (check?'<div class="row-warn">'+svg('warn')+esc(check)+'</div>':'')+'</div>'+
       '<div class="row-val two"><b>'+hrs(t.paid)+' hrs</b><span>'+money(t.th)+'</span></div></div></div>';
   }).join(''):'<div class="empty">'+svg('hours')+'<b>No Shifts Yet</b><span>Type the exact punches from your timecard. Took a break? Log each part as its own shift. Paid hours, overtime and take-home come from your Pay Rules.</span><button type="button" class="cap-btn" data-act="add-shift">Log a Shift</button></div>';
-  var ex=S.extra.slice().sort(function(a,b){return a.date<b.date?1:-1});
+  var ex=allExtra().sort(function(a,b){return a.date<b.date?1:-1});
   var extra=ex.length?ex.map(function(e){
+    if(e.sell)return vrow(esc(e.notes||'eBay sale'),'+'+money(e.amount),fmtD(d2n(e.date),'mdy')+' · from your sell pile',{act:'edit-sell',attrs:'data-id="'+esc(e.sell)+'"',icon:'tag',color:'--green',vcls:'g'});
     var ic=e.source==='eBay sale'?['tag','--green']:e.source==='Birthday money'?['gift','--pink']:['dollar','--gray'];
     return '<div class="swipe hi"><div class="swipe-acts"><button type="button" class="sa red" data-act="del-extra" data-id="'+esc(e.id)+'">'+svg('trash')+'Delete</button></div>'+
       '<div class="row swipe-row tap" data-act="edit-extra" data-id="'+esc(e.id)+'" role="button" tabindex="0">'+tileIcon(ic[0],ic[1])+
@@ -1871,9 +1955,9 @@ periods:function(){
 money:function(){
   var M=moneyState(),t=todayN(),pos=M.over>=0,stale=t-M.base.date,Tk=M.Tk;
   var ago=stale<=0?'today':stale===1?'yesterday':stale+' days ago';
-  var hero='<div class="mh-top"><div class="ring-wrap sm">'+ring(M.prog,'--green',104,13,M.pendP)+'<div class="ring-pct">'+Math.round(M.prog*100)+'<small>%</small></div></div>'+
+  var hero='<div class="mh-top"><div class="ring-wrap sm">'+ring(M.prog,'--green',104,13,M.pendP,M.shelfP)+'<div class="ring-pct">'+Math.round(M.prog*100)+'<small>%</small></div></div>'+
     '<div class="mh-main"><div class="cap">In your accounts (est.)</div><div class="mh-num">'+money(M.est)+'</div><div class="row-sub">Goal '+money(M.out,0)+' by '+fmtD(M.dep,'md')+(M.toGo>0?' · '+money(M.toGo,0)+' to go':' · you have enough')+'</div>'+
-    (M.pending>0?'<div class="pend-line"><span class="pend"><i></i>+'+money(M.pending,0)+' on the way</span>'+(M.nextPay!==null?'<span class="pend nodot">payday '+fmtD(M.nextPay,'wmd')+'</span>':'')+'</div>':'')+'</div></div>'+
+    (M.pending>0||M.shelf>0?'<div class="pend-line">'+(M.pending>0?'<span class="pend"><i></i>+'+money(M.pending,0)+' on the way</span>'+(M.nextPay!==null&&M.payPending>0?'<span class="pend nodot">payday '+fmtD(M.nextPay,'wmd')+'</span>':''):'')+(M.shelf>0?'<span class="pend shelf"><i></i>'+money(M.shelf,0)+' on your shelf</span>':'')+'</div>':'')+'</div></div>'+
     '<div class="mh-proj '+tcls(M.over)+'>'+svg(tone(M.over).ok?'check':'warn')+'<span>'+homeLine(M.over)+'</span></div>'+
     '<button type="button" class="mh-upd" data-act="add-balance">'+(stale>3?'<span class="stale">Balances updated '+ago+'</span>':'Balances updated '+ago)+' · Update</button>';
   var quick='<div class="quick" role="group" aria-label="Log an expense">'+['gas','fastfood','groceries','phone','impulse'].map(function(k){var c=CATMAP[k];
@@ -1900,7 +1984,7 @@ money:function(){
     vrow('Extra money','+'+money(M.extra))+
     vrow('Expenses','−'+money(M.spent))+
     vrow('Estimated now',money(M.est),'',{strong:true})+
-    vrow('Pay on the way',money(M.pending),M.nextPay!==null?'Next payday about '+fmtD(M.nextPay,'wmd'):'Earned on shifts, not paid yet');
+    vrow('Pay on the way',money(M.payPending),M.nextPay!==null?'Next payday about '+fmtD(M.nextPay,'wmd'):'Earned on shifts, not paid yet')+(M.sellPending>0?vrow('eBay sales on the way',money(M.sellPending),'Sold, waiting for payout'):'');
   var hrsTxt=Object.keys(M.futureHrs).map(function(j){return hrs(M.futureHrs[j],0)+' '+j}).join(' + ');
   var projRows=vrow('Now + pay on the way',money(M.est+M.pending))+
     vrow('Pay still to earn','+'+money(M.future),hrsTxt+' planned hrs left')+
@@ -1910,7 +1994,8 @@ money:function(){
     vrow('Still needed',money(M.need),M.planned>0?'Goal minus '+money(M.planned,0)+' in planned payments made':'Trip + school debt'+(M.c.extraFlight?' + Feb 10 flight':''))+
     vrow('Back home with',num(S.inputs.cushion)+M.over>=0?money(num(S.inputs.cushion)+M.over,2):signed(num(S.inputs.cushion)+M.over,2),'Your '+money(S.inputs.cushion,0)+' cushion '+(M.over>=0?'+ ':'− ')+money(Math.abs(M.over),2)+' at this pace',{strong:true,vcls:tone(M.over).k,vst:tone(M.over).st});
   var body=sec('',hero,'',{cls:'money-hero',tight:true})+sec('',flightCard(M),'',{cls:'flight',tight:true})+quick+
-    (M.pending>0?sec('On the way',payRows(payQueue(Tk).list),'Pay you’ve already earned, waiting for payday. It’s the lighter green in the ring above.',{hRight:'<span>+'+money(M.pending,0)+'</span>'}):'')+
+    (M.pending>0?sec('On the way',payRows(payQueue(Tk).list)+S.sell.filter(function(x){return x.status==='sold'}).map(sellRow).join(''),'Money you’ve already earned, waiting to land. It’s the lighter green in the ring above.',{hRight:'<span>+'+money(M.pending,0)+'</span>'}):'')+
+    (M.shelf>0?sec('',vrow('Sell pile',money(M.shelf,0),(M.ss.nPile?M.ss.nPile+' in the pile':'')+(M.ss.nPile&&M.ss.nListed?' · ':'')+(M.ss.nListed?M.ss.nListed+' listed':'')+' · the dotted part of the ring',{act:'tab',attrs:'data-tab="checklist"',icon:'tag',color:'--green'}),'',{tight:true}):'')+
     sec('',allow,'Planned payments (school debt, Airbnb, flights) don’t use the allowance. They shrink your goal instead.')+
     exp+
     sec('How the estimate works',estRows,'Paychecks count once their payday passes.'+(cafGuess?' The caf payday isn’t set in Pay Rules, so it assumes a week after each pay period.':'')+' Update your balances now and then to keep it close.')+
@@ -2055,16 +2140,61 @@ checklist:function(){
       if(x.status==='In progress')bits.push('<span style="color:var(--orange);font-weight:600">In progress</span>');
       var dl=dueLabel(x);if(dl)bits.push(dl);
       if(x.notes)bits.push(esc(x.notes));
-      return '<div class="swipe" style="--sl:54px"><div class="swipe-acts"><button type="button" class="sa orange" data-act="task-doing" data-id="'+esc(x.id)+'">'+svg(x.status==='In progress'?'reset':'hours')+(x.status==='In progress'?'To Do':'Doing')+'</button><button type="button" class="sa red" data-act="del-task" data-id="'+esc(x.id)+'">'+svg('trash')+'Delete</button></div>'+
+      return '<div class="swipe" style="--sl:54px"><div class="swipe-acts"><button type="button" class="sa orange" data-act="task-doing" data-id="'+esc(x.id)+'">'+svg(x.status==='In progress'?'reset':'hours')+(x.status==='In progress'?'To Do':'Doing')+'</button><button type="button" class="sa red" data-act="del-task" data-id="'+esc(x.id)+'">'+svg('x')+'Drop</button></div>'+
         '<div class="row swipe-row tap task '+st+'" data-act="edit-task" data-id="'+esc(x.id)+'" role="button" tabindex="0" style="align-items:flex-start"><button type="button" class="circle '+st+'" data-act="task-toggle" data-id="'+esc(x.id)+'" aria-label="'+(st==='done'?'Mark not done':'Mark done')+'">'+svg('check')+'</button>'+
         '<div class="row-main"><div class="row-title">'+esc(x.task)+'</div>'+(bits.length?'<div class="row-sub">'+bits.join(' · ')+'</div>':'')+'</div></div></div>';
     }).join(''),'',{hStyle:'--c:var('+ac[1]+')'});
   }).join('');
-  var body=sec('',top,'',{tight:true})+secs+'<div class="sec-f" style="padding-top:14px">Tap a circle to check a task off. Swipe left to mark it in progress or delete it. Tap a task to edit it, add notes or set a due date.</div>';
+  var body=cleanSection()+sellSection()+sec('To do',top,'',{tight:true})+secs+'<div class="sec-f" style="padding-top:14px">Tap a circle to check a task off. Swipe left to mark it in progress or drop it. Tap a task to edit it, add notes or set a due date.</div>';
   return {title:'Checklist',large:true,eyebrow:'Before San Juan',right:gbtn('plus','add-task','','New task'),body:body};
 }
 };
 
+function sellRow(x){
+  var st=SELL_MAP[x.status],sold=x.status==='sold'||x.status==='paid',v=sold?num(x.net):num(x.price),hh=v>0?sellHrs(v):'';
+  var sub='<span style="color:var('+st[2]+');font-weight:600">'+st[1]+'</span>'+(v>0?' · '+(sold?'you get '+money(v):'about '+money(v,0))+(hh?' · ≈ '+hh:''):'');
+  var btn=x.status==='pile'?'List It':x.status==='listed'?'Sold':x.status==='sold'?'Paid Out':'';
+  return '<div class="row tap hi" data-act="edit-sell" data-id="'+esc(x.id)+'" role="button" tabindex="0">'+tileIcon(x.status==='paid'?'check':'tag',st[2])+
+    '<div class="row-main"><div class="row-title">'+esc(x.name)+'</div><div class="row-sub">'+sub+'</div></div>'+
+    (btn?'<button type="button" class="pill-btn'+(x.status==='sold'?' go':' lite')+'" data-act="sell-next" data-id="'+esc(x.id)+'">'+btn+'</button>':'')+'</div>';
+}
+function sellSection(){
+  var ss=sellState(),ord={sold:0,listed:1,pile:2,paid:3};
+  var items=S.sell.slice().sort(function(a,b){return (ord[a.status]-ord[b.status])||(num(b.at)-num(a.at))});
+  var add='<button type="button" class="hbtn" data-act="add-sell">Add</button>';
+  if(!items.length)return sec('Sell pile','<div class="empty">'+svg('tag')+'<b>Nothing in the Pile Yet</b><span>Add anything you could sell: old phones, games, parts. A name and a rough price is enough.</span><button type="button" class="cap-btn" data-act="add-sell">Add Something</button></div>');
+  var live=items.filter(function(x){return x.status!=='paid'}),paid=items.filter(function(x){return x.status==='paid'}).sort(function(a,b){return a.paidOn<b.paidOn?1:-1});
+  var bits=[ss.nPile?ss.nPile+' in the pile':'',ss.nListed?ss.nListed+' listed':'',ss.nSold?money(ss.sold,0)+' sold, waiting for payout':''].filter(Boolean);
+  var top=ss.shelf>0||ss.nSold?'<div class="row sell-top"><div class="row-main"><div class="row-title">'+money(ss.shelf,0)+' on your shelf</div><div class="row-sub">'+bits.join(' · ')+'</div></div>'+(sellHrs(ss.shelf)?'<div class="row-val">≈ '+sellHrs(ss.shelf)+'</div>':'')+'</div>':'';
+  var paidRows=paid.slice(0,3).map(sellRow).join('')+(paid.length?vrow('Paid out so far','+'+money(ss.paid,0),paid.length+' item'+(paid.length===1?'':'s')+' · counts as extra money',{vcls:'g'}):'');
+  return sec('Sell pile',top+live.map(sellRow).join('')+paidRows,'Tap the button to move something along: List It, Sold, Paid Out.',{hRight:add});
+}
+function cleanSection(){
+  var t=todayN();
+  var rows=S.spots.map(function(x){
+    var s=spotState(x,t),col=s.days===null?'--gray':s.f>0.5?'--green':s.f>0?'--orange':'--red';
+    var sub=s.days===null?'Not cleaned yet':s.days===0?'Cleaned today':'Cleaned '+s.days+' day'+(s.days===1?'':'s')+' ago';
+    return '<div class="row tap hi" data-act="edit-spot" data-id="'+esc(x.id)+'" role="button" tabindex="0">'+tileIcon('broom',s.days===0?'--green':'--teal')+
+      '<div class="row-main"><div class="row-title">'+esc(x.name)+'</div><div class="row-sub">'+sub+'</div><div class="fbar"><i style="width:'+(Math.max(s.f,0.04)*100).toFixed(0)+'%;background:var('+col+')"></i></div></div>'+
+      (s.days===0?'<span class="done-ic">'+svg('check')+'</span>':'<button type="button" class="pill-btn go" data-act="spot-done" data-id="'+esc(x.id)+'">Done</button>')+'</div>';
+  }).join('');
+  if(!rows)rows='<button type="button" class="row action tap" data-act="add-spot">Add a Spot</button>';
+  return sec('Clean',rows,'Tap Done after you clean a spot. Its bar runs down until it’s due again.',{hRight:'<button type="button" class="hbtn" data-act="add-spot">Add</button>'});
+}
+/* Today: tasks due within a week, one cleaning spot, one thing to list */
+function todayExtras(items,t){
+  S.tasks.filter(function(x){return x.status!=='Done'&&isDate(x.due)&&d2n(x.due)<=t+7}).sort(function(a,b){return a.due<b.due?-1:1}).slice(0,3).forEach(function(x){
+    var ac=AREAS[x.area]||['checklist','--gray'];
+    items.push({icon:ac[0],color:ac[1],title:x.task,sub:dueLabel(x),act:'edit-task',attrs:'data-id="'+esc(x.id)+'"',todo:true});
+  });
+  var cl=S.spots.map(function(x){return {x:x,s:spotState(x,t)}});
+  var clean=cl.filter(function(o){return o.s.days===0}),due=cl.filter(function(o){return o.s.due}).sort(function(a,b){return (a.s.days===null?-1:0)-(b.s.days===null?-1:0)||(a.s.f-b.s.f)||((b.s.days||0)-(a.s.days||0))});
+  if(clean.length)items.push({icon:'broom',color:'--teal',title:'Cleaned today',sub:clean.map(function(o){return esc(o.x.name)}).join(', '),act:'tab',attrs:'data-tab="checklist"',done:true,todo:false});
+  else if(due.length){var o=due[0];items.push({icon:'broom',color:'--teal',title:'Clean: '+o.x.name,sub:o.s.days===null?'Not cleaned yet':'Last cleaned '+o.s.days+' day'+(o.s.days===1?'':'s')+' ago',act:'edit-spot',attrs:'data-id="'+esc(o.x.id)+'"',todo:true})}
+  var ss=sellState();
+  if(ss.listedToday)items.push({icon:'tag',color:'--green',title:'Listed today',sub:ss.listedToday+' thing'+(ss.listedToday===1?'':'s')+(ss.nPile?' · '+ss.nPile+' left in the pile':''),act:'tab',attrs:'data-tab="checklist"',done:true,todo:false});
+  else if(ss.nPile){var hh=sellHrs(ss.pile);items.push({icon:'tag',color:'--green',title:'List one thing',sub:ss.nPile+' in your pile'+(ss.pile>0?' · about '+money(ss.pile,0)+(hh?' (≈ '+hh+')':''):''),act:'tab',attrs:'data-tab="checklist"',todo:true})}
+}
 /* ================= navigation ================= */
 var TABS=['plan','hours','money','spanish','checklist'];
 var TAB_META={plan:['Plan','plan'],hours:['Hours','hours'],money:['Money','wallet'],spanish:['Spanish','chat'],checklist:['Checklist','checklist']};
@@ -2354,10 +2484,10 @@ var SHEETS={
           toggleRow('draft.hasDue','Due date',d.hasDue?'':'None')+(d.hasDue?pillRow('draft.due','date','Due'):''))+
         '<div class="seg-row" style="margin-top:22px">'+seg('draft.status',STATUSES.map(function(s){return [s,s]}),d.status,'wide')+'</div>'+
         sec('Notes','<div class="row"><textarea class="textin" id="f-draft-notes" data-bind="draft.notes" data-kind="text" rows="3" placeholder="Add notes" aria-label="Notes">'+esc(d.notes)+'</textarea></div>')+
-        (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Delete Task</button>'):'');
+        (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Not Doing It</button>'):'');
     },
     save:function(d){var t={id:d.id||uid(),task:String(d.task).trim(),area:d.area,status:d.status,notes:d.notes||'',due:d.hasDue&&isDate(d.due)?d.due:''},i=S.tasks.findIndex(function(x){return x.id===t.id});if(i>=0)S.tasks[i]=t;else S.tasks.push(t);touch('tasks')},
-    del:function(d){delItem('tasks',d.id,'Task deleted')}
+    del:function(d){delItem('tasks',d.id,'Dropped')}
   }
 };
 function exportObj(){var o={v:1};Object.keys(DOCS).forEach(function(k){o[k]=docBody(k)});return clone(o)}
@@ -2377,7 +2507,7 @@ function parseImport(text){
     if(st.rules)sum.push('pay rules');
     if(st.plan)sum.push('your plan');
   }
-  [['tasks','checklist task'],['shifts','shift'],['extra','extra money entry'],['boosts','income booster'],['expenses','expense'],['balances','balance update'],['study','study session']].forEach(function(x){
+  [['tasks','checklist task'],['shifts','shift'],['extra','extra money entry'],['boosts','income booster'],['sell','sell pile item'],['spots','cleaning spot'],['expenses','expense'],['balances','balance update'],['study','study session']].forEach(function(x){
     var v=o[x[0]];if(v===undefined)return;
     var items=Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:null);
     if(!items){err='“'+x[0]+'” should be a list.';return}
@@ -2426,6 +2556,57 @@ SHEETS.aikey={
   },
   save:function(d){try{localStorage.setItem('pr-plan-gemini',String(d.key).trim())}catch(e){}toast('Key saved. Writing your recap…');setTimeout(function(){runRecap(recapWeek())},350)},
   del:function(){try{localStorage.removeItem('pr-plan-gemini')}catch(e){}toast('Key removed')}
+};
+SHEETS.sell={
+  title:function(d){return d.id?'Edit Item':'Add to Sell Pile'},
+  hook:function(d,p){
+    if(p!=='status')return;var td=n2d(todayN());
+    if(d.status!=='pile'&&!isDate(d.listedOn))d.listedOn=td;
+    if((d.status==='sold'||d.status==='paid')&&!isDate(d.soldOn))d.soldOn=td;
+    if(d.status==='paid'&&!isDate(d.paidOn))d.paidOn=td;
+  },
+  status:function(d){
+    var a=document.getElementById('sell-comps');if(a)a.href=compsUrl(d.name);
+    var sold=d.status==='sold'||d.status==='paid',v=sold?num(d.net):num(d.price);if(!(v>0))return '';
+    var hh=sellHrs(v);return (sold?'You get <b>'+money(v)+'</b>':'Worth about <b>'+money(v,0)+'</b>')+(hh?' · that’s <b>'+hh+'</b>':'');
+  },
+  valid:function(d){return !!String(d.name||'').trim()&&(d.status==='sold'||d.status==='paid'?num(d.net)>0:true)},
+  body:function(d){
+    var sold=d.status==='sold'||d.status==='paid';
+    return '<div class="seg-row">'+seg('draft.status',SELL_ST.map(function(s){return [s[0],s[1]]}),d.status,'wide')+'</div>'+
+      sec('','<div class="row"><input class="textin" id="f-draft-name" data-bind="draft.name" data-kind="text" placeholder="What is it? (iPhone 8, PS3 games…)" value="'+esc(d.name)+'" aria-label="Item"></div>')+
+      sec('',(sold?numRow('draft.price','Sold for','What the buyer paid','$',{ph:'0.00'})+numRow('draft.net','You get','After eBay’s cut and shipping','$',{ph:'0.00'})
+          :numRow('draft.price',d.status==='listed'?'Listed at':'Worth about','A guess is fine','$',{ph:'0'}))+
+        (d.status!=='pile'?pillRow('draft.listedOn','date','Listed'):'')+(sold?pillRow('draft.soldOn','date','Sold'):'')+(d.status==='paid'?pillRow('draft.paidOn','date','Paid out','When it hit your bank'):''),
+        '<span id="sheet-status">'+SHEETS.sell.status(d)+'</span>')+
+      sec('','<a class="row tap" id="sell-comps" href="'+esc(compsUrl(d.name))+'" target="_blank" rel="noopener">'+tileIcon('tag','--tint')+'<div class="row-main"><div class="row-title">Check Sold Prices</div><div class="row-sub">What this actually sold for on eBay lately</div></div>'+chev()+'</a>')+
+      sec('','<div class="row"><input class="textin" id="f-draft-notes" data-bind="draft.notes" data-kind="text" placeholder="Notes" value="'+esc(d.notes)+'" aria-label="Notes"></div>',
+        d.status==='paid'?'Paid-out sales count as extra money on their own. Don’t log them in Extra Money too.':'Sold money shows as on the way on the Money tab until it’s paid out.')+
+      (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Remove from Pile</button>'):'');
+  },
+  save:function(d){
+    var i=S.sell.findIndex(function(x){return x.id===d.id}),was=i>=0?S.sell[i].status:null;
+    var x=sanSell(Object.assign({},d,{id:d.id||uid(),name:String(d.name).trim(),notes:String(d.notes||'').trim(),at:d.at||Date.now()}));
+    if(x.status==='paid'&&(was!=='paid'||!x.paidAt))x.paidAt=Date.now();
+    if(i>=0)S.sell[i]=x;else S.sell.push(x);touch('sell');
+    toast(i<0?'Added to your pile':x.status==='paid'&&was!=='paid'?'+'+money(x.net)+' landed':x.status==='sold'&&was!=='sold'?'Sold! +'+money(x.net)+' on the way':'Saved');
+  },
+  del:function(d){delItem('sell',d.id,'Removed from the pile')}
+};
+SHEETS.spot={
+  title:function(d){return d.id?(d.name||'Spot'):'New Spot'},
+  valid:function(d){return !!String(d.name||'').trim()&&num(d.every)>=1},
+  body:function(d){
+    var st=d.id?spotState(d,todayN()):null;
+    return (st?sec('','<button type="button" class="row action tap" data-act="spot-clean">'+(st.days===0?'Cleaned Today':'I Cleaned It')+'</button>'+
+        '<button type="button" class="row action tap" data-act="spot-sell">Found Something to Sell</button>',
+        st.days===null?'Not cleaned yet.':st.days===0?'Cleaned today.':'Last cleaned '+st.days+' day'+(st.days===1?'':'s')+' ago.'):'')+
+      sec('','<div class="row"><input class="textin" id="f-draft-name" data-bind="draft.name" data-kind="text" placeholder="Spot (desk, closet, floor…)" value="'+esc(d.name)+'" aria-label="Spot"></div>'+
+        numRow('draft.every','Clean every','When the bar runs out','days',{ph:'7'}))+
+      (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Remove Spot</button>'):'');
+  },
+  save:function(d){var x=sanSpot({id:d.id||uid(),name:String(d.name).trim(),every:d.every,last:d.last}),i=S.spots.findIndex(function(y){return y.id===x.id});if(i>=0)S.spots[i]=x;else S.spots.push(x);touch('spots')},
+  del:function(d){delItem('spots',d.id,'Spot removed')}
 };
 SHEETS.boost={
   title:function(d){return d.id?'Edit Booster':'New Booster'},
@@ -2882,6 +3063,19 @@ var A={
   'shift-del-block':function(t){var d=sheet&&sheet.draft;if(!d||d.blocks.length<2)return;d.blocks.splice(+t.dataset.i,1);renderSheet()},
   'add-boost':function(){var dep=d2n(activePlan().s.depart),t=todayN();openSheet('boost',{id:null,kind:'job',name:'',on:false,done:false,rate:11,hrs:5,from:n2d(t),to:n2d(Math.max(t,dep-1)),n:2,each:10,pct:0.8945,amount:'',notes:''})},
   'edit-boost':function(t){var b=S.boosts.filter(function(x){return x.id===t.dataset.id})[0];if(b)openSheet('boost',clone(b))},
+  'add-sell':function(){openSheet('sell',{id:null,name:'',price:'',net:'',status:'pile',listedOn:'',soldOn:'',paidOn:'',paidAt:0,notes:''})},
+  'edit-sell':function(t){var x=S.sell.filter(function(y){return y.id===t.dataset.id})[0];if(x)openSheet('sell',clone(x))},
+  'sell-next':function(t){
+    var x=S.sell.filter(function(y){return y.id===t.dataset.id})[0];if(!x)return;var td=n2d(todayN());
+    if(x.status==='pile'){x.status='listed';x.listedOn=td;touch('sell');toast('Listed: '+x.name);render();return}
+    if(x.status==='listed'){openSheet('sell',Object.assign(clone(x),{status:'sold',soldOn:td,net:''}));return}
+    if(x.status==='sold'){x.status='paid';x.paidOn=td;x.paidAt=Date.now();touch('sell');toast('+'+money(x.net)+' landed');render()}
+  },
+  'add-spot':function(){openSheet('spot',{id:null,name:'',every:7,last:''})},
+  'edit-spot':function(t){var x=S.spots.filter(function(y){return y.id===t.dataset.id})[0];if(x)openSheet('spot',clone(x))},
+  'spot-done':function(t){var x=S.spots.filter(function(y){return y.id===t.dataset.id})[0];if(!x)return;x.last=n2d(todayN());touch('spots');toast(x.name+': clean');render()},
+  'spot-clean':function(){if(!sheet)return;var x=S.spots.filter(function(y){return y.id===sheet.draft.id})[0];if(!x)return;x.last=n2d(todayN());touch('spots');closeSheet();toast(x.name+': clean');render()},
+  'spot-sell':function(){closeSheet();setTimeout(function(){A['add-sell']()},520)},
   'add-extra':function(){openSheet('extra',{id:null,date:n2d(todayN()),source:'eBay sale',amount:'',notes:''})},
   'edit-extra':function(t){var e=S.extra.filter(function(x){return x.id===t.dataset.id})[0];if(e)openSheet('extra',clone(e))},
   'add-task':function(){openSheet('task',{id:null,task:'',area:'Trip',status:'To do',notes:'',due:'',hasDue:false})},
@@ -2890,7 +3084,7 @@ var A={
   'task-doing':function(t){var x=S.tasks.filter(function(y){return y.id===t.dataset.id})[0];if(!x)return;x.status=x.status==='In progress'?'To do':'In progress';touch('tasks');render()},
   'del-shift':function(t){var ids=(t.dataset.ids||t.dataset.id||'').split(',').filter(Boolean);delItem('shifts',ids,ids.length>1?'Shifts deleted':'Shift deleted');render()},
   'del-extra':function(t){delItem('extra',t.dataset.id,'Deleted');render()},
-  'del-task':function(t){delItem('tasks',t.dataset.id,'Task deleted');render()},
+  'del-task':function(t){delItem('tasks',t.dataset.id,'Dropped');render()},
   undo:function(){if(!undoBuf)return;var u=undoBuf;undoBuf=null;u.items.forEach(function(o){S[u.k].splice(Math.min(o.i,S[u.k].length),0,o.item)});touch(u.k);render();$('#toast').classList.remove('show')},
   'copy-csv':function(){
     var calcs=computeShifts(S.shifts.filter(function(s){return !s.planned})),q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
