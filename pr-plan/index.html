@@ -740,7 +740,7 @@ function svg(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 
 var LIC_NOTE='Puerto Rico has no motorcycle-only license. Under 21 the BMV needs 24 hrs of driver’s ed (online is OK) + 8 hrs with an instructor, then 50 logged practice hours (10 at night) with a driver 21+. No wait time on the temps.';
 function T(n,task,area){return {id:'t'+n,task:task,area:area,status:'To do',notes:'',due:''}}
 var DEF={
-  inputs:{robinhood:0,stepCash:0,stepSavings:0,buffer:0.10,cafTH:9.84,
+  inputs:{robinhood:0,stepCash:0,stepSavings:0,buffer:0.10,cafTH:9.76,
     wmPay:14,wmTH:11.9,wmHrs:40,wmHoliday:8,
     arRate:19.85,arShift:10,arMissed:0,arPct:0.83,
     asOf:'2026-11-12',weeks:8,airbnb:750,groceries:437,phone:20,transit:66,household:66.45,flight:376,cushion:1000,mom:0,extraFlight:376,prTH:1964,
@@ -752,7 +752,7 @@ var DEF={
     {job:'Ariel',first:'2027-01-04',last:'2027-02-09',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
     {job:'None',first:'2026-12-21',last:'2027-02-09',depart:'2027-02-11',caf:270,flyHome:false,payDebt:true}],
   rules:{track:0,cafFrom:'2026-11-21',
-    caf:{rate:11,base:'2025-09-10',len:14,payday:8,brk:0.5,brkMin:5,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0,flagMeal:false},
+    caf:{rate:11,base:'2025-09-10',len:14,payday:8,brk:0.5,brkMin:5,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.016,fed:0,flagMeal:false},
     wm:{base:'2026-11-21',len:14,payday:6,brk:0,brkMin:6,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0.045,flagMeal:true},
     ar:{base:'2026-11-30',len:7,payday:null,brk:0,brkMin:6,round:0,otAfter:40,otMult:1.5,bonus:0,bonusAt:0,ss:0.0765,city:0.02,ohio:0.009,fed:0.0645,flagMeal:false}},
   plan:null,
@@ -846,6 +846,11 @@ function mergeNums(def,src){
 /* v3 (Dec 2026): Ariel offer confirmed. Mon–Thu nights, 10-hr shifts, $18.25 + $1.60 night differential, paid orientation,
    shut down Dec 24 – Jan 3 (now counted automatically). Runs once on older saved settings and keeps a plan you already set for Ariel. */
 var MIGRATED=false;
+function migrate5(){
+  var c=S.rules.caf;if(c&&Math.abs(num(c.ohio)-0.009)<1e-9)c.ohio=0.016;
+  if(Math.abs(num(S.inputs.cafTH)-9.84)<1e-9)S.inputs.cafTH=9.76;
+  MIGRATED=true;
+}
 function migrate4(){
   var P=S.plan;
   if(P&&P.job==='Ariel'&&P.first==='2026-12-16')P.first='2026-12-21';
@@ -921,6 +926,7 @@ function applyDoc(k,data){
     if(S.plan&&isDate(pl.setAt))S.plan.setAt=pl.setAt;
     if(!(num(data.v)>=3))migrate3(data);
     if(!(num(data.v)>=4))migrate4();
+    if(!(num(data.v)>=5))migrate5();
   }else if(k==='sell'){
     S.sell=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSell);
   }else if(k==='spots'){
@@ -951,7 +957,7 @@ function applyDoc(k,data){
   }
 }
 function docBody(k){
-  if(k==='settings')return {v:4,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
+  if(k==='settings')return {v:5,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
   return {v:k==='tasks'||k==='boosts'?2:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
