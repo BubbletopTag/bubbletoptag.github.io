@@ -762,7 +762,8 @@ var DEF={
   boosts:[
     {id:'b-fiesta',name:'Fiesta Mexicana',kind:'job',on:false,done:false,rate:11,hrs:5,from:'2026-12-07',to:'2027-02-10',n:0,each:0,pct:0.8945,amount:0,notes:'Not hired yet. Turn it on once they call you back.'},
     {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:29.78,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at 1.5×.'},
-    {id:'b-orient',name:'Paid orientation',kind:'shifts',on:false,done:false,rate:18.25,hrs:0,from:'2026-12-16',to:'2026-12-16',n:1,each:8,pct:0.83,amount:0,notes:'The 8 hours are a guess. If your plan already starts on orientation day, leave this off.'}],
+    {id:'b-orient',name:'Paid orientation (Dec 17–18)',kind:'shifts',on:true,done:false,rate:18.25,hrs:0,from:'2026-12-17',to:'2026-12-18',n:2,each:10.5,pct:0.83,amount:0,notes:'6:30 AM–5 PM both days, lunch paid. Once that check lands and you update your balances, turn on Already happened.'},
+    {id:'b-shut',name:'Shutdown pay (Dec 28–30)',kind:'shifts',on:true,done:false,rate:19.85,hrs:0,from:'2026-12-28',to:'2026-12-30',n:3,each:5,pct:0.83,amount:0,notes:'Half pay for 3 shutdown days, counted as half of a 10-hr night. Fix the hours or rate when you see the real check.'}],
   tasks:[
     Object.assign(T(16,'Get my Ohio driver’s license','Life'),{notes:LIC_NOTE}),
     T(9,'Tell my parents the plan','Life'),
@@ -779,10 +780,10 @@ var TIMELINE=[
   ['2026-11-20','Back from Playa 🇲🇽','The grind starts','Life'],
   ['2026-11-23','Caf shifts Mon–Tue','Last caf days before Thanksgiving break (halls close Nov 24)','Work'],
   ['2026-11-26','Thanksgiving 🦃','Family day','Family'],
-  ['2026-12-16','Ariel orientation (paid)','Then Mon–Thu nights, 10-hr shifts','Work'],
-  ['2026-12-21','Target start: Ariel','Mon–Thu nights, 10-hr shifts','Work'],
+  ['2026-12-17','Ariel orientation (paid)','Thu–Fri, 6:30 AM–5 PM at $18.25, lunch paid','Work'],
+  ['2026-12-21','Ariel nights start','Mon–Thu nights, 10-hr shifts','Work'],
   ['2026-12-10','MVNU finals end','Caf goes dark until Jan 14. Main job carries you','Work'],
-  ['2026-12-24','Ariel shutdown starts','Closed Christmas Eve through New Year’s. No Ariel shifts','Work'],
+  ['2026-12-24','Ariel shutdown starts','Closed Christmas Eve through New Year’s. Dec 28–30 paid at half pay','Work'],
   ['2026-12-25','Christmas 🎄','Family day. Ariel and the caf are both closed','Family'],
   ['2027-01-01',"New Year's Day 🎆",'Ariel is still shut down','Family'],
   ['2027-01-04','Ariel restarts','Back to Mon–Thu nights','Work'],
@@ -845,6 +846,19 @@ function mergeNums(def,src){
 /* v3 (Dec 2026): Ariel offer confirmed. Mon–Thu nights, 10-hr shifts, $18.25 + $1.60 night differential, paid orientation,
    shut down Dec 24 – Jan 3 (now counted automatically). Runs once on older saved settings and keeps a plan you already set for Ariel. */
 var MIGRATED=false;
+function migrate4(){
+  var P=S.plan;
+  if(P&&P.job==='Ariel'&&P.first==='2026-12-16')P.first='2026-12-21';
+  S.scenarios.forEach(function(x){if(x.job==='Ariel'&&x.first==='2026-12-16')x.first='2026-12-21'});
+  MIGRATED=true;
+}
+/* Boosters v2: orientation dates and hours are confirmed, shutdown half pay added */
+function migrateBoosts(){
+  var o=S.boosts.findIndex(function(b){return b.id==='b-orient'}),d=DEF.boosts.filter(function(b){return b.id==='b-orient'})[0];
+  if(o>=0)S.boosts[o]=sanBoost(clone(d));else S.boosts.push(sanBoost(clone(d)));
+  if(!S.boosts.some(function(b){return b.id==='b-shut'}))S.boosts.push(sanBoost(clone(DEF.boosts.filter(function(b){return b.id==='b-shut'})[0])));
+  MIGRATED=true;
+}
 function migrate3(data){
   var I=S.inputs,old=(data&&data.inputs)||{};
   I.arRate=19.85;I.arShift=10;I.arMissed=0;
@@ -906,12 +920,14 @@ function applyDoc(k,data){
     S.plan=pl&&typeof pl==='object'&&JOBS.indexOf(pl.job)>=0&&isDate(pl.depart)?sanScenario(pl,DEF.scenarios[0]):null;
     if(S.plan&&isDate(pl.setAt))S.plan.setAt=pl.setAt;
     if(!(num(data.v)>=3))migrate3(data);
+    if(!(num(data.v)>=4))migrate4();
   }else if(k==='sell'){
     S.sell=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSell);
   }else if(k==='spots'){
     S.spots=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSpot);
   }else if(k==='boosts'){
     S.boosts=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&BOOST_KINDS[b.kind]}).map(sanBoost);
+    if(!(num(data.v)>=2))migrateBoosts();
   }else if(k==='shifts'){
     S.shifts=(Array.isArray(data.items)?data.items:[]).filter(function(s){return s&&isDate(s.date)&&isTime(s.clockIn)&&isTime(s.clockOut)}).map(function(s){
       return {planned:!!s.planned,id:String(s.id||uid()),job:s.job==='Walmart'||s.job==='Ariel'?s.job:'Caf',date:s.date,clockIn:s.clockIn,mealOut:isTime(s.mealOut)?s.mealOut:'',mealIn:isTime(s.mealIn)?s.mealIn:'',clockOut:s.clockOut,notes:String(s.notes||''),brkOv:s.brkOv==='on'||s.brkOv==='off'?s.brkOv:''}});
@@ -935,8 +951,8 @@ function applyDoc(k,data){
   }
 }
 function docBody(k){
-  if(k==='settings')return {v:3,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:k==='tasks'?2:1,items:S[k]};
+  if(k==='settings')return {v:4,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
+  return {v:k==='tasks'||k==='boosts'?2:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
