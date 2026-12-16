@@ -952,8 +952,8 @@ function applyDoc(k,data){
       return {id:String(e.id||uid()),date:e.date,act:ACTMAP[e.act]?e.act:'other',mins:num(e.mins),units:num(e.units),notes:String(e.notes||''),at:num(e.at)}});
   }else if(k==='balances'){
     S.balances=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&isDate(b.date)}).map(function(b){
-      var o={id:String(b.id||uid()),date:b.date,robinhood:num(b.robinhood),stepCash:num(b.stepCash),stepSavings:num(b.stepSavings),notes:String(b.notes||''),at:num(b.at)};
-      o.total=b.total!==undefined&&isFinite(+b.total)?+b.total:o.robinhood+o.stepCash+o.stepSavings;return o});
+      var o={id:String(b.id||uid()),date:b.date,robinhood:num(b.robinhood),stepCash:num(b.stepCash),stepSavings:num(b.stepSavings),chase:num(b.chase),notes:String(b.notes||''),at:num(b.at)};
+      o.total=b.total!==undefined&&isFinite(+b.total)?+b.total:o.robinhood+o.stepCash+o.stepSavings+o.chase;return o});
   }
 }
 function docBody(k){
@@ -2698,20 +2698,20 @@ SHEETS.expense={
 SHEETS.balance={
   title:function(d){return d.id?'Edit Balances':'Update Balances'},
   valid:function(d){return isDate(d.date)&&d2n(d.date)<=todayN()},
-  total:function(d){return num(d.robinhood)+num(d.stepCash)+num(d.stepSavings)},
+  total:function(d){return num(d.robinhood)+num(d.stepCash)+num(d.stepSavings)+num(d.chase)},
   status:function(d){
     var tot=SHEETS.balance.total(d),M=moneyState(),diff=tot-M.est;
     return 'Total <b>'+money(tot)+'</b>'+(d.id?'':' · the estimate was '+money(M.est)+(Math.abs(diff)>=0.01?' ('+signed(diff,2)+')':''));
   },
   body:function(d){
-    return sec('',pillRow('draft.date','date','As of')+numRow('draft.robinhood','Robinhood','','$')+numRow('draft.stepCash','Step cash','','$')+numRow('draft.stepSavings','Step savings','','$'),
+    return sec('',pillRow('draft.date','date','As of')+numRow('draft.robinhood','Robinhood','','$')+numRow('draft.stepCash','Step cash','','$')+numRow('draft.stepSavings','Step savings','','$')+numRow('draft.chase','Chase checking','Where part of each caf check lands','$'),
         '<span id="sheet-status">'+SHEETS.balance.status(d)+'</span>',{tight:true})+
       sec('','','This resets the Money tab’s estimate to what your accounts really say. Your plan still starts from the balances on Inputs, so nothing gets counted twice.')+
       (d.id?sec('','<button type="button" class="row action red tap" data-act="sheet-delete">Delete This Update</button>'):'');
   },
   save:function(d){
-    var b={id:d.id||uid(),date:d.date,robinhood:num(d.robinhood),stepCash:num(d.stepCash),stepSavings:num(d.stepSavings),notes:'',at:d.at||Date.now()};
-    b.total=Math.round((b.robinhood+b.stepCash+b.stepSavings)*100)/100;
+    var b={id:d.id||uid(),date:d.date,robinhood:num(d.robinhood),stepCash:num(d.stepCash),stepSavings:num(d.stepSavings),chase:num(d.chase),notes:'',at:d.at||Date.now()};
+    b.total=Math.round((b.robinhood+b.stepCash+b.stepSavings+b.chase)*100)/100;
     var i=S.balances.findIndex(function(x){return x.id===b.id});if(i>=0)S.balances[i]=b;else S.balances.push(b);touch('balances');
     toast('Balances saved: '+money(b.total));
   },
@@ -3042,7 +3042,7 @@ var A={
   'del-expense':function(t){delItem('expenses',t.dataset.id,'Expense deleted');render()},
   'add-balance':function(){
     var last=S.balances.slice().sort(function(a,b){return (d2n(b.date)-d2n(a.date))||(num(b.at)-num(a.at))})[0]||S.inputs;
-    openSheet('balance',{id:null,date:n2d(todayN()),robinhood:num(last.robinhood),stepCash:num(last.stepCash),stepSavings:num(last.stepSavings)});
+    openSheet('balance',{id:null,date:n2d(todayN()),robinhood:num(last.robinhood),stepCash:num(last.stepCash),stepSavings:num(last.stepSavings),chase:num(last.chase)});
   },
   'edit-balance':function(t){var b=S.balances.filter(function(x){return x.id===t.dataset.id})[0];if(b)openSheet('balance',clone(b))},
   import:function(){openSheet('import',{text:''})},
