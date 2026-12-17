@@ -1117,6 +1117,8 @@ function tracker(){
   var met=metIds(),calcs=computeShifts(S.shifts.filter(function(s){return !s.planned})),pcalcs=S.shifts.some(function(s){return s.planned&&!met[s.id]})?computeShifts(S.shifts.filter(function(s){return !met[s.id]})).filter(function(x){return x.sh.planned}):[];
   var jobs={Caf:{from:d2n(S.rules.cafFrom),through:d2n(sc.depart)-1,planned:num(sc.caf),r:rule('Caf'),planRate:planRate('Caf')}};
   if(main)jobs[main]={from:d2n(sc.first),through:d2n(sc.last),planned:c.hours,r:rule(main),planRate:planRate(main)};
+  if(main==='Ariel'){var ob=S.boosts.filter(function(b){return b.id==='b-orient'&&b.on})[0];
+    if(ob&&d2n(AR_ORIENT[0])<d2n(sc.first)){jobs.Ariel.from=d2n(AR_ORIENT[0]);jobs.Ariel.planned+=num(ob.n)*num(ob.each);jobs.Ariel.orient=true}}
   Object.keys(jobs).forEach(function(job){
     var o=jobs[job];o.logged=0;o.th=0;o.weekHrs=0;o.plannedHrs=0;
     pcalcs.forEach(function(x){if(x.sh.job===job&&x.d>=o.from&&x.d<=o.through)o.plannedHrs+=x.paidAll});
@@ -1210,7 +1212,7 @@ function moneyState0(){
   var future=0,futureHrs={};
   Object.keys(Tk.jobs).forEach(function(j){var o=Tk.jobs[j],h=Math.max(0,o.planned-o.logged);futureHrs[j]=h;future+=h*o.planRate});
   var orientTH=Tk.calcs.filter(function(x){return x.sh.job==='Ariel'&&x.sh.date>=AR_ORIENT[0]&&x.sh.date<=AR_ORIENT[1]}).reduce(function(a,x){return a+x.th},0);
-  var bfut=0;S.boosts.forEach(function(b){if(!b.on||b.done)return;var v=boostVal(b,c.dep,t);if(b.id==='b-orient')v=Math.max(0,v-orientTH);bfut+=v});
+  var bfut=0;S.boosts.forEach(function(b){if(!b.on||b.done)return;if(b.id==='b-orient'&&Tk.jobs.Ariel&&Tk.jobs.Ariel.orient)return;var v=boostVal(b,c.dep,t);if(b.id==='b-orient')v=Math.max(0,v-orientTH);bfut+=v});
   var proj=est+pending+future+bfut-allowLeft,need=Math.max(0,c.out-planned);
   return {Tk:Tk,c:c,dep:c.dep,base:base,landed:landed,paychecks:Object.keys(pays).length,pending:pending,nextPay:nextPay,
     extra:extra,spent:spent,everyday:everyday,planned:planned,today:today,week:week,byCat:byCat,est:est,
