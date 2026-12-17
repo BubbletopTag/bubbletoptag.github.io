@@ -763,7 +763,7 @@ var DEF={
     {id:'b-fiesta',name:'Fiesta Mexicana',kind:'job',on:false,done:false,rate:11,hrs:5,from:'2026-12-07',to:'2027-02-10',n:0,each:0,pct:0.8945,amount:0,notes:'Not hired yet. Turn it on once they call you back.'},
     {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:27.375,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at $27.38/hr ($18.25 × 1.5, no differential).'},
     {id:'b-orient',name:'Paid orientation (Dec 17–18)',kind:'shifts',on:true,done:false,rate:18.25,hrs:0,from:'2026-12-17',to:'2026-12-18',n:2,each:10,pct:0.83,amount:0,notes:'6:30 AM–5 PM both days with a 30-min unpaid lunch, $18.25 (no night differential). Once that check lands and you update your balances, turn on Already happened.'},
-    {id:'b-shut',name:'Shutdown pay (Dec 28–30)',kind:'shifts',on:true,done:false,rate:19.85,hrs:0,from:'2026-12-28',to:'2026-12-30',n:3,each:5,pct:0.83,amount:0,notes:'Half pay for 3 shutdown days, counted as half of a 10-hr night. Fix the hours or rate when you see the real check.'}],
+    {id:'b-shut',name:'Shutdown pay (Dec 24, 28–30)',kind:'shifts',on:true,done:false,rate:19.85,hrs:0,from:'2026-12-24',to:'2026-12-30',n:4,each:5,pct:0.83,amount:0,notes:'Half pay for Christmas Eve and Dec 28–30, counted as half of a 10-hr night each. Fix the hours or rate when you see the real check.'}],
   tasks:[
     Object.assign(T(16,'Get my Ohio driver’s license','Life'),{notes:LIC_NOTE}),
     T(9,'Tell my parents the plan','Life'),
@@ -783,7 +783,7 @@ var TIMELINE=[
   ['2026-12-17','Ariel orientation (paid)','Thu–Fri, 6:30 AM–5 PM at $18.25, lunch paid','Work'],
   ['2026-12-21','Ariel nights start','Mon–Thu nights, 10-hr shifts','Work'],
   ['2026-12-10','MVNU finals end','Caf goes dark until Jan 14. Main job carries you','Work'],
-  ['2026-12-24','Ariel shutdown starts','Closed Christmas Eve through New Year’s. Dec 28–30 paid at half pay','Work'],
+  ['2026-12-24','Ariel shutdown starts','Closed Christmas Eve through New Year’s. Dec 24 and Dec 28–30 paid at half pay','Work'],
   ['2026-12-25','Christmas 🎄','Family day. Ariel and the caf are both closed','Family'],
   ['2027-01-01',"New Year's Day 🎆",'Ariel is still shut down','Family'],
   ['2027-01-04','Ariel restarts','Back to Mon–Thu nights','Work'],
@@ -862,6 +862,11 @@ function migrateBoosts(){
   var o=S.boosts.findIndex(function(b){return b.id==='b-orient'}),d=DEF.boosts.filter(function(b){return b.id==='b-orient'})[0];
   if(o>=0)S.boosts[o]=sanBoost(clone(d));else S.boosts.push(sanBoost(clone(d)));
   if(!S.boosts.some(function(b){return b.id==='b-shut'}))S.boosts.push(sanBoost(clone(DEF.boosts.filter(function(b){return b.id==='b-shut'})[0])));
+  MIGRATED=true;
+}
+function migrateBoosts5(){
+  var o=S.boosts.filter(function(b){return b.id==='b-shut'})[0],d=DEF.boosts.filter(function(b){return b.id==='b-shut'})[0];
+  if(o&&num(o.n)===3&&num(o.each)===5&&o.from==='2026-12-28'){o.n=4;o.from=d.from;o.name=d.name;o.notes=d.notes}
   MIGRATED=true;
 }
 function migrateBoosts4(){
@@ -945,6 +950,7 @@ function applyDoc(k,data){
     if(!(num(data.v)>=2))migrateBoosts();
     if(!(num(data.v)>=3))migrateBoosts3();
     if(!(num(data.v)>=4))migrateBoosts4();
+    if(!(num(data.v)>=5))migrateBoosts5();
   }else if(k==='shifts'){
     S.shifts=(Array.isArray(data.items)?data.items:[]).filter(function(s){return s&&isDate(s.date)&&isTime(s.clockIn)&&isTime(s.clockOut)}).map(function(s){
       return {planned:!!s.planned,id:String(s.id||uid()),job:s.job==='Walmart'||s.job==='Ariel'?s.job:'Caf',date:s.date,clockIn:s.clockIn,mealOut:isTime(s.mealOut)?s.mealOut:'',mealIn:isTime(s.mealIn)?s.mealIn:'',clockOut:s.clockOut,notes:String(s.notes||''),brkOv:s.brkOv==='on'||s.brkOv==='off'?s.brkOv:''}});
@@ -969,7 +975,7 @@ function applyDoc(k,data){
 }
 function docBody(k){
   if(k==='settings')return {v:5,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:k==='boosts'?4:k==='tasks'?2:1,items:S[k]};
+  return {v:k==='boosts'?5:k==='tasks'?2:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
