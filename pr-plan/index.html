@@ -1485,8 +1485,10 @@ function punchWk(){
 }
 /* What you'd be paid if you clocked out right now. Same rules as computeShifts: break deduction, weekly overtime, bonus hours. */
 function punchLive(now){
-  var r=rule(PUNCH.job,PUNCH.date),h=Math.max(0,(now-PUNCH.start)/3600000),wk=punchWk();
-  var ov=PUNCH.brkOv,brk=ov==='off'?0:ov==='on'?(num(r.brk)>0?num(r.brk):0.5):(num(r.brk)>0&&h>=num(r.brkMin))?num(r.brk):0,paid=Math.max(0,h-brk);
+  if(PUNCH.endT)now=Math.min(now,punchStart({date:PUNCH.date,t:PUNCH.endT}));
+  var r=rule(PUNCH.job,PUNCH.date),h=Math.max(0,(now-PUNCH.start)/3600000),wk=punchWk(),meal=0;
+  if(PUNCH.mealOut&&PUNCH.mealIn)meal=Math.max(0,Math.min(now,punchStart({date:PUNCH.date,t:PUNCH.mealIn}))-Math.max(PUNCH.start,punchStart({date:PUNCH.date,t:PUNCH.mealOut})))/3600000;
+  var ov=PUNCH.brkOv,brk=PUNCH.mealOut?0:ov==='off'?0:ov==='on'?(num(r.brk)>0?num(r.brk):0.5):(num(r.brk)>0&&h>=num(r.brkMin))?num(r.brk):0,paid=Math.max(0,h-meal-brk);
   var ot=Math.max(0,Math.min(paid,wk+paid-num(r.otAfter)));
   var bAt=num(r.bonusAt),bH=num(r.bonus),bonus=(bH>0&&bAt>0&&wk+paid>=bAt&&wk<bAt)?bH:0;
   var gross=num(r.rate)*(paid-ot+num(r.otMult)*ot+bonus);
@@ -1516,6 +1518,10 @@ function punchHint(L){
   if(L.ot>0)return w('Overtime now: '+num(r.otMult)+'× pay');
   var toOT=num(r.otAfter)-L.wk-h;
   if(toOT>0&&toOT<=1)return w('Overtime starts at '+punchAt(h+toOT));
+  if(PUNCH.mealOut&&PUNCH.mealIn){var nowHM=clockHM(new Date());
+    if(PUNCH.endT&&nowHM>=PUNCH.endT)return w('Done at '+fmtT(PUNCH.endT)+'. Tap Clock Out to save it');
+    if(nowHM>=PUNCH.mealOut&&nowHM<PUNCH.mealIn)return w('Unpaid lunch until '+fmtT(PUNCH.mealIn)+'. The money picks back up then');
+    return nowHM<PUNCH.mealOut?w('Lunch '+fmtT(PUNCH.mealOut)+'–'+fmtT(PUNCH.mealIn)+' is unpaid. The counter pauses then'):'';}
   if(PUNCH.brkOv==='off'&&h>=num(r.brkMin))return w('No break deduction (you said you took a break)');
   if(num(r.brk)>0&&!r.flagMeal&&PUNCH.brkOv!=='off'){
     if(h>=num(r.brkMin))return w('Past '+hrs(r.brkMin)+' hrs: '+mins(r.brk)+' break taken off (counted). Tap Edit if you took a break');
@@ -2255,7 +2261,17 @@ function renderEntry(entry,stack){
   el.querySelector('.content').innerHTML=(v.large?(v.eyebrow?'<div class="eyebrow">'+esc(v.eyebrow)+'</div>':'')+'<h1 class="lt">'+esc(v.title)+'</h1>':'')+v.body;
 }
 function isEditing(){var a=document.activeElement;return !!(a&&app.contains(a)&&((a.tagName==='INPUT'&&['date','time','checkbox'].indexOf(a.type)<0)||a.tagName==='TEXTAREA'))}
+function orientAuto(){
+  var d=n2d(todayN());if(AR_ORIENT.indexOf(d)<0)return;
+  var key='pr-plan-orient-'+d;try{if(localStorage.getItem(key))return}catch(e){return}
+  var now=clockHM(new Date());if(now<'06:30'||now>='17:00')return;
+  if(PUNCH&&!(PUNCH.job==='Ariel'&&PUNCH.date===d))return;
+  if(!PUNCH&&S.shifts.some(function(x){return !x.planned&&x.job==='Ariel'&&x.date===d}))return;
+  PUNCH=Object.assign(PUNCH||{},{job:'Ariel',date:d,t:'06:30',start:punchStart({date:d,t:'06:30'}),mealOut:'12:00',mealIn:'12:30',endT:'17:00'});
+  savePunch();try{localStorage.setItem(key,'1')}catch(e){}
+}
 function render(){
+  try{orientAuto()}catch(e){}
   var st=stacks[curTab];renderEntry(st[st.length-1],st);
   afterRender();checkGoals();startTicker();
   try{updateBadge(todayItems().filter(function(x){return x.todo}).length)}catch(e){}
@@ -2440,7 +2456,7 @@ var SHEETS={
       }).join('');
       var add=sec('','<button type="button" class="row action tap" data-act="shift-add-block">'+svg('plus')+'&nbsp;Add Another Shift This Day</button>',
         isC?'Took a break? Log each part you were clocked in as its own shift. Worked '+hrs(rule('Caf').brkMin)+'+ hours straight with no clock-out? Assume the caf takes 30 min off by hand, break or not.'
-        :d.job==='Ariel'?'Ariel: 12-hour shifts. Work 36 in a week and you’re paid for 40; the bonus lands on the shift that gets you to 36.'
+        :d.job==='Ariel'?'Ariel: Mon–Thu 10-hr nights at $19.85 ($18.25 + $1.60 night differential). Orientation (Dec 17–18) is $18.25 with a 30-min unpaid lunch. Over 40 hours in a week is 1.5× pay.'
         :'Walmart: use Meal punch for a meal clock-out (30 min on 6+ hr shifts, up to 1 hr on longer ones). Paid 15-min breaks aren’t logged.');
       if(!issue&&isDate(d.date)){
         var recs=draftShifts(d),ids=recs.map(function(r){return r.id}),orig=d.origIds||[];
@@ -2885,7 +2901,9 @@ function punchDraft(open){
   var P=PUNCH,g=S.shifts.filter(function(x){return !x.planned&&x.job===P.job&&x.date===P.date}).sort(function(a,b){return a.clockIn<b.clockIn?-1:1});
   var d=g.length?groupDraft(g):{planned:false,job:P.job,date:P.date,blocks:[],notes:'',origIds:[]};
   d.planned=false;d.fromPunch=true;d.punchT=P.t;
-  d.blocks.push({clockIn:P.t,clockOut:clockHM(new Date(Math.round(Date.now()/60000)*60000)),open:!!open,meal:false,mealOut:'',mealIn:'',brkOv:P.brkOv||'auto'});
+  var out=clockHM(new Date(Math.round(Date.now()/60000)*60000));if(P.endT&&out>P.endT)out=P.endT;
+  var ml=!!(P.mealOut&&P.mealIn&&out>=P.mealIn);
+  d.blocks.push({clockIn:P.t,clockOut:out,open:!!open,meal:ml,mealOut:ml?P.mealOut:'',mealIn:ml?P.mealIn:'',brkOv:P.brkOv||'auto'});
   return d;
 }
 function brkRow(P,b,d){
