@@ -761,7 +761,7 @@ var DEF={
   extra:[],
   boosts:[
     {id:'b-fiesta',name:'Fiesta Mexicana',kind:'job',on:false,done:false,rate:11,hrs:5,from:'2026-12-07',to:'2027-02-10',n:0,each:0,pct:0.8945,amount:0,notes:'Not hired yet. Turn it on once they call you back.'},
-    {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:29.78,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at 1.5×.'},
+    {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:27.375,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at $27.38/hr ($18.25 × 1.5, no differential).'},
     {id:'b-orient',name:'Paid orientation (Dec 17–18)',kind:'shifts',on:true,done:false,rate:18.25,hrs:0,from:'2026-12-17',to:'2026-12-18',n:2,each:10,pct:0.83,amount:0,notes:'6:30 AM–5 PM both days with a 30-min unpaid lunch, $18.25 (no night differential). Once that check lands and you update your balances, turn on Already happened.'},
     {id:'b-shut',name:'Shutdown pay (Dec 28–30)',kind:'shifts',on:true,done:false,rate:19.85,hrs:0,from:'2026-12-28',to:'2026-12-30',n:3,each:5,pct:0.83,amount:0,notes:'Half pay for 3 shutdown days, counted as half of a 10-hr night. Fix the hours or rate when you see the real check.'}],
   tasks:[
@@ -864,6 +864,10 @@ function migrateBoosts(){
   if(!S.boosts.some(function(b){return b.id==='b-shut'}))S.boosts.push(sanBoost(clone(DEF.boosts.filter(function(b){return b.id==='b-shut'})[0])));
   MIGRATED=true;
 }
+function migrateBoosts4(){
+  var o=S.boosts.filter(function(b){return b.id==='b-arot'})[0];if(o&&Math.abs(num(o.rate)-29.78)<0.01){o.rate=27.375;o.notes=DEF.boosts.filter(function(b){return b.id==='b-arot'})[0].notes}
+  MIGRATED=true;
+}
 function migrateBoosts3(){
   var o=S.boosts.filter(function(b){return b.id==='b-orient'})[0];
   if(o&&num(o.each)===10.5){o.each=10;o.notes=DEF.boosts.filter(function(b){return b.id==='b-orient'})[0].notes}
@@ -940,6 +944,7 @@ function applyDoc(k,data){
     S.boosts=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&BOOST_KINDS[b.kind]}).map(sanBoost);
     if(!(num(data.v)>=2))migrateBoosts();
     if(!(num(data.v)>=3))migrateBoosts3();
+    if(!(num(data.v)>=4))migrateBoosts4();
   }else if(k==='shifts'){
     S.shifts=(Array.isArray(data.items)?data.items:[]).filter(function(s){return s&&isDate(s.date)&&isTime(s.clockIn)&&isTime(s.clockOut)}).map(function(s){
       return {planned:!!s.planned,id:String(s.id||uid()),job:s.job==='Walmart'||s.job==='Ariel'?s.job:'Caf',date:s.date,clockIn:s.clockIn,mealOut:isTime(s.mealOut)?s.mealOut:'',mealIn:isTime(s.mealIn)?s.mealIn:'',clockOut:s.clockOut,notes:String(s.notes||''),brkOv:s.brkOv==='on'||s.brkOv==='off'?s.brkOv:''}});
@@ -964,7 +969,7 @@ function applyDoc(k,data){
 }
 function docBody(k){
   if(k==='settings')return {v:5,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:k==='boosts'?3:k==='tasks'?2:1,items:S[k]};
+  return {v:k==='boosts'?4:k==='tasks'?2:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
@@ -1054,6 +1059,7 @@ var AR_ORIENT=['2026-12-17','2026-12-18'];
 function rule(job,date){
   if(job==='Walmart')return Object.assign({},S.rules.wm,{rate:num(S.inputs.wmPay)});
   if(job==='Ariel'){var o=Object.assign({},S.rules.ar,{rate:num(S.inputs.arRate)});
+    o.otRate=num(S.rules.ar.otRate)||27.375;
     if(date&&String(date)>=AR_ORIENT[0]&&String(date)<=AR_ORIENT[1])Object.assign(o,{rate:18.25,brk:0.5,brkMin:6});return o}
   return S.rules.caf;
 }
@@ -1081,7 +1087,7 @@ function computeShifts(list){
     var bAt=num(c.r.bonusAt),bH=num(c.r.bonus);
     c.bonus=(bH>0&&bAt>0&&tot>=bAt&&tot-c.paid<bAt)?bH:0;
     c.paidAll=c.paid+c.bonus;
-    c.gross=num(c.r.rate)*(c.paid-c.ot+num(c.r.otMult)*c.ot+c.bonus);
+    c.gross=num(c.r.rate)*(c.paid-c.ot+c.bonus)+(num(c.r.otRate)>0?num(c.r.otRate):num(c.r.rate)*num(c.r.otMult))*c.ot;
     c.th=c.gross*(1-withheld(c.r));
     c.check=c.span>16?'Over 16 hrs: check AM/PM'
       :(c.r.flagMeal&&c.meal===0&&c.span>=num(c.r.brkMin))?'No meal punch on a '+hrs(c.r.brkMin)+'+ hr shift?'
@@ -1491,7 +1497,7 @@ function punchLive(now){
   var ov=PUNCH.brkOv,brk=PUNCH.mealOut?0:ov==='off'?0:ov==='on'?(num(r.brk)>0?num(r.brk):0.5):(num(r.brk)>0&&h>=num(r.brkMin))?num(r.brk):0,paid=Math.max(0,h-meal-brk);
   var ot=Math.max(0,Math.min(paid,wk+paid-num(r.otAfter)));
   var bAt=num(r.bonusAt),bH=num(r.bonus),bonus=(bH>0&&bAt>0&&wk+paid>=bAt&&wk<bAt)?bH:0;
-  var gross=num(r.rate)*(paid-ot+num(r.otMult)*ot+bonus);
+  var gross=num(r.rate)*(paid-ot+bonus)+(num(r.otRate)>0?num(r.otRate):num(r.rate)*num(r.otMult))*ot;
   return {h:h,paid:paid,brk:brk,ot:ot,bonus:bonus,wk:wk,gross:gross,th:gross*(1-withheld(r))};
 }
 function ftText(th,goal){return th>=goal?'<b>Plan met!</b> +'+money(th-goal)+' extra':'<b>'+money(goal-th)+'</b> to go'}
@@ -1515,7 +1521,7 @@ function punchAt(h){return fmtT(clockHM(new Date(PUNCH.start+h*3600000)))}
 function punchHint(L){
   var r=rule(PUNCH.job,PUNCH.date),h=L.h,w=function(t){return svg('warn')+'<span>'+t+'</span>'};
   if(h>=16)return w('Still on since '+fmtD(d2n(PUNCH.date),'wmd')+', '+fmtT(PUNCH.t)+'? Tap Edit');
-  if(L.ot>0)return w('Overtime now: '+num(r.otMult)+'× pay');
+  if(L.ot>0)return w(num(r.otRate)>0?'Overtime now: '+money(r.otRate)+'/hr':'Overtime now: '+num(r.otMult)+'× pay');
   var toOT=num(r.otAfter)-L.wk-h;
   if(toOT>0&&toOT<=1)return w('Overtime starts at '+punchAt(h+toOT));
   if(PUNCH.mealOut&&PUNCH.mealIn){var nowHM=clockHM(new Date());
@@ -2456,7 +2462,7 @@ var SHEETS={
       }).join('');
       var add=sec('','<button type="button" class="row action tap" data-act="shift-add-block">'+svg('plus')+'&nbsp;Add Another Shift This Day</button>',
         isC?'Took a break? Log each part you were clocked in as its own shift. Worked '+hrs(rule('Caf').brkMin)+'+ hours straight with no clock-out? Assume the caf takes 30 min off by hand, break or not.'
-        :d.job==='Ariel'?'Ariel: Mon–Thu 10-hr nights at $19.85 ($18.25 + $1.60 night differential). Orientation (Dec 17–18) is $18.25 with a 30-min unpaid lunch. Over 40 hours in a week is 1.5× pay.'
+        :d.job==='Ariel'?'Ariel: Mon–Thu 10-hr nights at $19.85 ($18.25 + $1.60 night differential). Orientation (Dec 17–18) is $18.25 with a 30-min unpaid lunch. Over 40 hours in a week pays $27.38 ($18.25 × 1.5, no differential).'
         :'Walmart: use Meal punch for a meal clock-out (30 min on 6+ hr shifts, up to 1 hr on longer ones). Paid 15-min breaks aren’t logged.');
       if(!issue&&isDate(d.date)){
         var recs=draftShifts(d),ids=recs.map(function(r){return r.id}),orig=d.origIds||[];
