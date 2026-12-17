@@ -762,7 +762,7 @@ var DEF={
   boosts:[
     {id:'b-fiesta',name:'Fiesta Mexicana',kind:'job',on:false,done:false,rate:11,hrs:5,from:'2026-12-07',to:'2027-02-10',n:0,each:0,pct:0.8945,amount:0,notes:'Not hired yet. Turn it on once they call you back.'},
     {id:'b-arot',name:'Ariel overtime (extra Fridays)',kind:'shifts',on:false,done:false,rate:29.78,hrs:0,from:'2026-12-21',to:'2027-02-10',n:2,each:10,pct:0.83,amount:0,notes:'Mon–Thu already makes 40 hours, so a Friday shift is all overtime at 1.5×.'},
-    {id:'b-orient',name:'Paid orientation (Dec 17–18)',kind:'shifts',on:true,done:false,rate:18.25,hrs:0,from:'2026-12-17',to:'2026-12-18',n:2,each:10.5,pct:0.83,amount:0,notes:'6:30 AM–5 PM both days, lunch paid. Once that check lands and you update your balances, turn on Already happened.'},
+    {id:'b-orient',name:'Paid orientation (Dec 17–18)',kind:'shifts',on:true,done:false,rate:18.25,hrs:0,from:'2026-12-17',to:'2026-12-18',n:2,each:10,pct:0.83,amount:0,notes:'6:30 AM–5 PM both days with a 30-min unpaid lunch, $18.25 (no night differential). Once that check lands and you update your balances, turn on Already happened.'},
     {id:'b-shut',name:'Shutdown pay (Dec 28–30)',kind:'shifts',on:true,done:false,rate:19.85,hrs:0,from:'2026-12-28',to:'2026-12-30',n:3,each:5,pct:0.83,amount:0,notes:'Half pay for 3 shutdown days, counted as half of a 10-hr night. Fix the hours or rate when you see the real check.'}],
   tasks:[
     Object.assign(T(16,'Get my Ohio driver’s license','Life'),{notes:LIC_NOTE}),
@@ -864,6 +864,11 @@ function migrateBoosts(){
   if(!S.boosts.some(function(b){return b.id==='b-shut'}))S.boosts.push(sanBoost(clone(DEF.boosts.filter(function(b){return b.id==='b-shut'})[0])));
   MIGRATED=true;
 }
+function migrateBoosts3(){
+  var o=S.boosts.filter(function(b){return b.id==='b-orient'})[0];
+  if(o&&num(o.each)===10.5){o.each=10;o.notes=DEF.boosts.filter(function(b){return b.id==='b-orient'})[0].notes}
+  MIGRATED=true;
+}
 function migrate3(data){
   var I=S.inputs,old=(data&&data.inputs)||{};
   I.arRate=19.85;I.arShift=10;I.arMissed=0;
@@ -934,6 +939,7 @@ function applyDoc(k,data){
   }else if(k==='boosts'){
     S.boosts=(Array.isArray(data.items)?data.items:[]).filter(function(b){return b&&BOOST_KINDS[b.kind]}).map(sanBoost);
     if(!(num(data.v)>=2))migrateBoosts();
+    if(!(num(data.v)>=3))migrateBoosts3();
   }else if(k==='shifts'){
     S.shifts=(Array.isArray(data.items)?data.items:[]).filter(function(s){return s&&isDate(s.date)&&isTime(s.clockIn)&&isTime(s.clockOut)}).map(function(s){
       return {planned:!!s.planned,id:String(s.id||uid()),job:s.job==='Walmart'||s.job==='Ariel'?s.job:'Caf',date:s.date,clockIn:s.clockIn,mealOut:isTime(s.mealOut)?s.mealOut:'',mealIn:isTime(s.mealIn)?s.mealIn:'',clockOut:s.clockOut,notes:String(s.notes||''),brkOv:s.brkOv==='on'||s.brkOv==='off'?s.brkOv:''}});
@@ -958,7 +964,7 @@ function applyDoc(k,data){
 }
 function docBody(k){
   if(k==='settings')return {v:5,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:k==='tasks'||k==='boosts'?2:1,items:S[k]};
+  return {v:k==='boosts'?3:k==='tasks'?2:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
@@ -1044,9 +1050,11 @@ function calcScenario(s,idx){
 }
 function bestIdx(list){var b=0;list.forEach(function(c,i){if(c.left>list[b].left)b=i});return b}
 function samePlan(a,b){return !!a&&!!b&&['job','first','last','depart','caf','flyHome','payDebt'].every(function(k){return a[k]===b[k]})}
-function rule(job){
+var AR_ORIENT=['2026-12-17','2026-12-18'];
+function rule(job,date){
   if(job==='Walmart')return Object.assign({},S.rules.wm,{rate:num(S.inputs.wmPay)});
-  if(job==='Ariel')return Object.assign({},S.rules.ar,{rate:num(S.inputs.arRate)});
+  if(job==='Ariel'){var o=Object.assign({},S.rules.ar,{rate:num(S.inputs.arRate)});
+    if(date&&String(date)>=AR_ORIENT[0]&&String(date)<=AR_ORIENT[1])Object.assign(o,{rate:18.25,brk:0.5,brkMin:6});return o}
   return S.rules.caf;
 }
 function planRate(job){return job==='Walmart'?num(S.inputs.wmTH):job==='Ariel'?num(S.inputs.arRate)*num(S.inputs.arPct):num(S.inputs.cafTH)}
@@ -1058,7 +1066,7 @@ function mod1(x){return ((x%1)+1)%1}
 function r4(x){return Math.round(x*1e4)/1e4}
 function computeShifts(list){
   var base=list.map(function(sh){
-    var r=rule(sh.job),rm=num(r.round)/1440,d=d2n(sh.date);
+    var r=rule(sh.job,sh.date),rm=num(r.round)/1440,d=d2n(sh.date);
     var span=r4(mod1(mround(hm(sh.clockOut),rm)-mround(hm(sh.clockIn),rm))*24);
     var meal=(sh.mealOut&&sh.mealIn)?r4(mod1(mround(hm(sh.mealIn),rm)-mround(hm(sh.mealOut),rm))*24):0;
     var brk=sh.brkOv==='off'?0:sh.brkOv==='on'?(num(r.brk)>0?num(r.brk):0.5):(meal===0&&span>=num(r.brkMin))?num(r.brk):0;
@@ -1189,7 +1197,8 @@ function moneyState0(){
   var allowance=Math.max(0,-c.buffer),allowLeft=Math.max(0,allowance-everyday);
   var future=0,futureHrs={};
   Object.keys(Tk.jobs).forEach(function(j){var o=Tk.jobs[j],h=Math.max(0,o.planned-o.logged);futureHrs[j]=h;future+=h*o.planRate});
-  var bfut=0;S.boosts.forEach(function(b){if(b.on&&!b.done)bfut+=boostVal(b,c.dep,t)});
+  var orientTH=Tk.calcs.filter(function(x){return x.sh.job==='Ariel'&&x.sh.date>=AR_ORIENT[0]&&x.sh.date<=AR_ORIENT[1]}).reduce(function(a,x){return a+x.th},0);
+  var bfut=0;S.boosts.forEach(function(b){if(!b.on||b.done)return;var v=boostVal(b,c.dep,t);if(b.id==='b-orient')v=Math.max(0,v-orientTH);bfut+=v});
   var proj=est+pending+future+bfut-allowLeft,need=Math.max(0,c.out-planned);
   return {Tk:Tk,c:c,dep:c.dep,base:base,landed:landed,paychecks:Object.keys(pays).length,pending:pending,nextPay:nextPay,
     extra:extra,spent:spent,everyday:everyday,planned:planned,today:today,week:week,byCat:byCat,est:est,
@@ -1470,13 +1479,13 @@ function punchStart(d){var a=d.date.split('-').map(Number),b=d.t.split(':').map(
 var punchWkCache=null;
 function punchWk(){
   if(punchWkCache!==null)return punchWkCache;
-  var r=rule(PUNCH.job),b=d2n(r.base),d=d2n(PUNCH.date),wk=b+7*Math.floor((d-b)/7),key=d+hm(PUNCH.t),tot=0;
+  var r=rule(PUNCH.job,PUNCH.date),b=d2n(r.base),d=d2n(PUNCH.date),wk=b+7*Math.floor((d-b)/7),key=d+hm(PUNCH.t),tot=0;
   try{computeShifts(S.shifts.filter(function(x){return !x.planned&&x.job===PUNCH.job})).forEach(function(c){if(c.week===wk&&c.key<key)tot+=c.paid})}catch(e){}
   return punchWkCache=tot;
 }
 /* What you'd be paid if you clocked out right now. Same rules as computeShifts: break deduction, weekly overtime, bonus hours. */
 function punchLive(now){
-  var r=rule(PUNCH.job),h=Math.max(0,(now-PUNCH.start)/3600000),wk=punchWk();
+  var r=rule(PUNCH.job,PUNCH.date),h=Math.max(0,(now-PUNCH.start)/3600000),wk=punchWk();
   var ov=PUNCH.brkOv,brk=ov==='off'?0:ov==='on'?(num(r.brk)>0?num(r.brk):0.5):(num(r.brk)>0&&h>=num(r.brkMin))?num(r.brk):0,paid=Math.max(0,h-brk);
   var ot=Math.max(0,Math.min(paid,wk+paid-num(r.otAfter)));
   var bAt=num(r.bonusAt),bH=num(r.bonus),bonus=(bH>0&&bAt>0&&wk+paid>=bAt&&wk<bAt)?bH:0;
@@ -1502,7 +1511,7 @@ function followThrough(job){
 }
 function punchAt(h){return fmtT(clockHM(new Date(PUNCH.start+h*3600000)))}
 function punchHint(L){
-  var r=rule(PUNCH.job),h=L.h,w=function(t){return svg('warn')+'<span>'+t+'</span>'};
+  var r=rule(PUNCH.job,PUNCH.date),h=L.h,w=function(t){return svg('warn')+'<span>'+t+'</span>'};
   if(h>=16)return w('Still on since '+fmtD(d2n(PUNCH.date),'wmd')+', '+fmtT(PUNCH.t)+'? Tap Edit');
   if(L.ot>0)return w('Overtime now: '+num(r.otMult)+'× pay');
   var toOT=num(r.otAfter)-L.wk-h;
@@ -1538,7 +1547,7 @@ function startTicker(){punchWkCache=null;tickHint=0;var hit=punchFT&&punchFT.hit
 function punchCard(Tk){
   if(PUNCH){
     var L=punchLive(Date.now()),sd=d2n(PUNCH.date);
-    var F=followThrough(PUNCH.job),r=rule(PUNCH.job);
+    var F=followThrough(PUNCH.job),r=rule(PUNCH.job,PUNCH.date);
     return '<div class="pn-top"><span class="pn-dot"></span>'+esc(PUNCH.job)+' · since '+(sd===todayN()?'':fmtD(sd,'md')+', ')+fmtT(PUNCH.t)+'<span class="pn-el" data-live="el">'+fmtDur(Date.now()-PUNCH.start)+'</span></div>'+
       '<div class="pn-money" data-live="big">'+liveMoney(L.th)+'</div>'+
       (F?'<div class="pn-ft"><div class="pn-bar"><i data-live="ftw" style="width:'+Math.min(100,L.th/Math.max(F.th,0.01)*100).toFixed(2)+'%"></i></div>'+
@@ -2426,7 +2435,7 @@ var SHEETS={
           (co?toggleRow(P+'.open','Still on the clock',b.open?'Counts live until you clock out':'Turn on if you haven’t clocked out yet'):'')+
           (b.open?'':pillRow(P+'.clockOut','time','Clock out'))+
           (isC||b.open?'':toggleRow(P+'.meal','Meal punch','Clocked out for a meal')+(b.meal?pillRow(P+'.mealOut','time','Meal out')+pillRow(P+'.mealIn','time','Meal in'):''))+
-          (num(rule(d.job).brk)>0||(b.brkOv&&b.brkOv!=='auto')?brkRow(P,b,d):''),
+          (num(rule(d.job,d.date).brk)>0||(b.brkOv&&b.brkOv!=='auto')?brkRow(P,b,d):''),
           '',{tight:i>0,hRight:many?'<button type="button" class="hbtn red" data-act="shift-del-block" data-i="'+i+'">Remove</button>':''});
       }).join('');
       var add=sec('','<button type="button" class="row action tap" data-act="shift-add-block">'+svg('plus')+'&nbsp;Add Another Shift This Day</button>',
@@ -2880,7 +2889,7 @@ function punchDraft(open){
   return d;
 }
 function brkRow(P,b,d){
-  var v=b.brkOv==='on'||b.brkOv==='off'?b.brkOv:'auto',r=rule(d.job),mn=mins(num(r.brk)>0?r.brk:0.5);
+  var v=b.brkOv==='on'||b.brkOv==='off'?b.brkOv:'auto',r=rule(d.job,d.date),mn=mins(num(r.brk)>0?r.brk:0.5);
   var sub=v==='off'?'No deduction: you took a real break':v==='on'?mn+' comes off no matter what':'Auto: '+hrs(r.brkMin)+'+ hrs straight loses '+mn;
   return '<div class="row"><div class="row-main"><div class="row-title">'+mn+' deduction</div><div class="row-sub">'+sub+'</div></div>'+seg(P+'.brkOv',[['auto','Auto'],['off','No'],['on','Yes']],v)+'</div>';
 }
