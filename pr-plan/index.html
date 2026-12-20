@@ -846,6 +846,10 @@ function mergeNums(def,src){
 /* v3 (Dec 2026): Ariel offer confirmed. Mon–Thu nights, 10-hr shifts, $18.25 + $1.60 night differential, paid orientation,
    shut down Dec 24 – Jan 3 (now counted automatically). Runs once on older saved settings and keeps a plan you already set for Ariel. */
 var MIGRATED=false;
+function migrate6(){
+  var P=S.plan;if(P&&P.job==='Ariel'&&P.last==='2027-02-11'&&P.depart==='2027-02-11')P.last='2027-02-09';
+  MIGRATED=true;
+}
 function migrate5(){
   var c=S.rules.caf;if(c&&Math.abs(num(c.ohio)-0.009)<1e-9)c.ohio=0.016;
   if(Math.abs(num(S.inputs.cafTH)-9.84)<1e-9)S.inputs.cafTH=9.76;
@@ -941,6 +945,7 @@ function applyDoc(k,data){
     if(!(num(data.v)>=3))migrate3(data);
     if(!(num(data.v)>=4))migrate4();
     if(!(num(data.v)>=5))migrate5();
+    if(!(num(data.v)>=6))migrate6();
   }else if(k==='sell'){
     S.sell=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&x.name}).map(sanSell);
   }else if(k==='spots'){
@@ -961,6 +966,7 @@ function applyDoc(k,data){
     S.tasks=(Array.isArray(data.items)?data.items:[]).filter(function(t){return t&&t.task}).map(function(t){
       return {id:String(t.id||uid()),task:String(t.task),area:String(t.area||'Life'),status:STATUSES.indexOf(t.status)>=0?t.status:'To do',notes:String(t.notes||''),due:isDate(t.due)?t.due:''}});
     if(!(num(data.v)>=2)){S.tasks=cleanTasks(S.tasks);MIGRATED=true}
+    if(!(num(data.v)>=3)){S.tasks.forEach(function(x){if(/^Pay off NCSC/.test(x.task)&&x.due==='2026-12-18')x.due=''});MIGRATED=true}
   }else if(k==='expenses'){
     S.expenses=(Array.isArray(data.items)?data.items:[]).filter(function(e){return e&&isDate(e.date)&&num(e.amount)>0}).map(function(e){
       return {id:String(e.id||uid()),date:e.date,cat:CATMAP[e.cat]?e.cat:'other',amount:num(e.amount),notes:String(e.notes||''),at:num(e.at)}});
@@ -974,8 +980,8 @@ function applyDoc(k,data){
   }
 }
 function docBody(k){
-  if(k==='settings')return {v:5,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
-  return {v:k==='boosts'?6:k==='tasks'?2:1,items:S[k]};
+  if(k==='settings')return {v:6,inputs:S.inputs,scenarios:S.scenarios,rules:S.rules,plan:S.plan,goals:S.goals};
+  return {v:k==='boosts'?6:k==='tasks'?3:1,items:S[k]};
 }
 function docOf(p){var h=p.split('.')[0];return ['shifts','extra','boosts','sell','spots','tasks','expenses','balances','study'].indexOf(h)>=0?h:'settings'}
 
