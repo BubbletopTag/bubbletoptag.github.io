@@ -556,6 +556,18 @@ html.sheet-up #status-bar-fill{background:#000}
 .wk-goal span{position:absolute;right:0;bottom:3px;font-size:11px;color:var(--label2);background:var(--card);padding-left:4px}
 .wk-lab{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:6px;text-align:center;font-size:12px;font-weight:600;color:var(--label2)}
 .wk-lab .now{color:var(--label)}
+.pie-g .seg.wide{margin:0}
+.pie-wrap{display:flex;align-items:center;gap:16px;margin-top:16px}
+.pie{flex:none;display:block}
+.pie-tot{font:700 18px/1 var(--font-round);fill:var(--label);letter-spacing:-.3px}
+.pie-cap{font-size:11px;font-weight:600;fill:var(--label2);letter-spacing:.2px}
+.pie-leg{flex:1;min-width:0;display:grid;gap:8px}
+.pie-leg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;column-gap:8px;font-size:14px;letter-spacing:-.15px}
+.pie-leg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pie-leg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie-leg b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pie-leg em{font-style:normal;font-weight:400;color:var(--label2);margin-left:6px;display:inline-block;min-width:3.2ch;text-align:right}
+.pie-empty{margin-top:14px;padding:16px 0 4px;font-size:15px;color:var(--label2);text-align:center}
 .done-ic{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
 .done-ic .ic{stroke-width:3.2}
 .row.is-done .row-title{color:var(--label2)}
@@ -826,7 +838,7 @@ var STATUSES=['To do','In progress','Done'];
 
 /* ================= state ================= */
 var S=clone({inputs:DEF.inputs,scenarios:DEF.scenarios,rules:DEF.rules,plan:null,goals:DEF.goals,shifts:DEF.shifts,extra:DEF.extra,boosts:DEF.boosts,sell:DEF.sell,spots:DEF.spots,tasks:DEF.tasks,expenses:[],balances:[],study:[]});
-var UI={prJob:'Caf',perJob:'Caf',tlFilter:'All'};
+var UI={prJob:'Caf',perJob:'Caf',tlFilter:'All',spRange:'all'};
 var JOBS=['Walmart','Ariel','None'];
 
 function sanScenario(s,d){
@@ -1302,6 +1314,15 @@ function studyState(){
     recentDays:recentDays,span:span,total:total,pace:pace,proj:total+pace*daysToDep,target:target,needPerDay:needPerDay,daysToDep:daysToDep,
     units:units,unitsToday:unitsToday,perDay:perDay,left:left,finish:finish,byAct:byAct,bars:bars,avg:avg};
 }
+function studyMix(range){
+  var t=todayN(),from=range==='week'?weekStartMon(t):range==='month'?t-29:-Infinity,by={},total=0;
+  S.study.forEach(function(e){
+    var d=d2n(e.date),m=num(e.mins);if(d<from||d>t||!(m>0))return;
+    var k=ACTMAP[e.act]?e.act:'other';by[k]=(by[k]||0)+m;total+=m;
+  });
+  var parts=ACTS.filter(function(a){return by[a.k]>0}).map(function(a){return {k:a.k,l:a.s,c:a.c,v:by[a.k]}}).sort(function(a,b){return b.v-a.v});
+  return {parts:parts,total:total};
+}
 /*CALC-END*/
 
 /* ================= persistence (artifact database + local cache) ================= */
@@ -1475,6 +1496,19 @@ var INPUT_SECTIONS=[
 
 function actOf(k){return ACTMAP[k]||ACTMAP.other}
 function fmtMins(m){m=Math.round(num(m));if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return h+' hr'+(r?' '+r+' min':'')}
+function fmtRound(m){m=Math.round(num(m));if(m<60)return m+'m';var x=m/60;return (x<10?+x.toFixed(1):Math.round(x))+'h'}
+function fmtShort(m){m=Math.round(num(m));if(m<60)return m+'m';var h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')}
+function donut(parts,size,w,center,cap,label){
+  var c=size/2,r=(size-w)/2,C=2*Math.PI*r,tot=0,off=0;parts.forEach(function(p){tot+=p.v});
+  var gap=parts.length>1?2:0;
+  var segs=parts.map(function(p){
+    var len=p.v/tot*C,dl=Math.max(0.6,len-gap);
+    var s='<circle cx="'+c+'" cy="'+c+'" r="'+r.toFixed(2)+'" fill="none" stroke-width="'+w+'" style="stroke:var('+p.c+')" stroke-dasharray="'+dl.toFixed(2)+' '+(C-dl).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"/>';
+    off+=len;return s;
+  }).join('');
+  return '<svg class="pie" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+esc(label)+'"><g transform="rotate(-90 '+c+' '+c+')">'+segs+'</g>'+
+    '<text x="'+c+'" y="'+(c+1)+'" text-anchor="middle" class="pie-tot">'+esc(center)+'</text><text x="'+c+'" y="'+(c+16)+'" text-anchor="middle" class="pie-cap">'+esc(cap)+'</text></svg>';
+}
 function fmtDur(ms){var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function rings3(list){
   var size=128,w=13,gap=3,c=size/2,out='<svg class="r3" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">';
@@ -2079,6 +2113,14 @@ spanish:function(){
   var chart='<div class="wk"><div class="wk-plot"><div class="wk-goal" style="bottom:'+(St.avg/mx*100).toFixed(1)+'%"><span>'+Math.round(St.avg)+' min</span></div>'+St.bars.map(function(b){
     return '<div class="wk-bar'+(b.future?' fut':'')+(b.m>=St.avg&&St.avg>0?' hit':'')+'"><i style="height:'+Math.max(b.m?4:3,b.m/mx*100).toFixed(1)+'%"></i></div>'}).join('')+'</div>'+
     '<div class="wk-lab">'+St.bars.map(function(b){return '<span'+(b.d===t?' class="now"':'')+'>'+WD[wday(b.d)].charAt(0)+'</span>'}).join('')+'</div></div>';
+  var rng=['week','month','all'].indexOf(UI.spRange)>=0?UI.spRange:'all',mix=studyMix(rng);
+  var rngCap={week:'this week',month:'30 days',all:'all time'}[rng];
+  var mixHtml='<div class="seg-row">'+seg('ui.spRange',[['week','This Week'],['month','30 Days'],['all','All Time']],rng,'wide')+'</div>'+
+    (mix.total>0?'<div class="pie-wrap">'+donut(mix.parts,112,16,fmtRound(mix.total),rngCap,
+      'Study time by activity, '+rngCap+': '+mix.parts.map(function(p){return p.l+' '+fmtMins(p.v)}).join(', '))+
+      '<div class="pie-leg">'+mix.parts.map(function(p){var pc=p.v/mix.total*100;
+        return '<div style="--c:var('+p.c+')"><i></i><span>'+esc(p.l)+'</span><b>'+fmtShort(p.v)+'<em>'+(pc<1?'<1':Math.round(pc))+'%</em></b></div>'}).join('')+'</div></div>'
+    :'<div class="pie-empty">Nothing logged '+(rng==='week'?'this week':rng==='month'?'in the last 30 days':'yet')+'.</div>');
   var onPace=St.proj>=St.target;
   var goal=vrow('Logged since '+fmtD(St.start,'md'),fmtMins(St.total))+
     vrow('Target by '+fmtD(St.dep,'md'),hrs(St.target/60)+' hrs','Roughly A1 → A2 with interview Spanish. Change it below.')+
@@ -2112,6 +2154,7 @@ spanish:function(){
   var body=sec('',hero,'',{cls:'sp-hero',tight:true})+sec('',timer,'',{tight:true,cls:TIMER?'timer-g':''})+
     sec('Log time',quick,'Tap what you did. Five minutes here and there adds up.')+
     sec('This week',chart,'Line = the average day for your weekly target.',{cls:'pad'})+
+    sec('By activity',mixHtml,'',{cls:'pad pie-g'})+
     sec('A2 by '+fmtD(St.dep,'md'),goal)+sec('Consistency',days,'Missing a day doesn’t reset anything.')+
     sec('Babbel',babbel)+hist+
     sec('Goals',settings,'Flexible on purpose: a minimum day still counts, and the weekly target matters more than any single day.');
