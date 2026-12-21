@@ -756,7 +756,7 @@ var DEF={
     wmPay:14,wmTH:11.9,wmHrs:40,wmHoliday:8,
     arRate:19.85,arShift:10,arMissed:0,arPct:0.83,
     asOf:'2026-11-12',weeks:8,airbnb:750,groceries:437,phone:20,transit:66,household:66.45,flight:376,cushion:1000,mom:0,extraFlight:376,prTH:1964,
-    debt:0,ppFloor:1000,ppMax:600,ppWeek:40,ppBook:'2027-01-08',ppFlight:'2027-01-13',ppStart:'2027-01-15'},
+    debt:0,ppFloor:1000,ppMax:600,ppWeek:40,ppBook:'2027-01-08',ppFlight:'2027-01-13',ppStart:'2027-01-15',ppFirst:1,ppDue:'2027-01-03'},
   scenarios:[
     {job:'Ariel',first:'2026-12-21',last:'2027-02-09',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
     {job:'Ariel',first:'2026-12-21',last:'2027-01-28',depart:'2027-02-11',caf:92,flyHome:false,payDebt:true},
@@ -1288,6 +1288,7 @@ function payQueue(Tk){
 /* Payment plan: walks from today's balance through every expected check, books the trip, then pays the school debt
    only with what's left above your floor. Counts pay from shifts, never gifts, sales or caf shifts you haven't worked. */
 function debtLeft(){return Math.max(0,+(num(S.inputs.debt)-S.expenses.reduce(function(a,e){return a+(e.cat==='debt'?num(e.amount):0)},0)).toFixed(2))}
+var PP_KEEP=300;
 function payPlan(){
   var I=S.inputs,M=moneyState(),Tk=M.Tk,t=Tk.today,dep=M.dep,ev=[],wk={},r=rule('Ariel'),b0=d2n(r.base),len=num(r.len)||7;
   var off=(r.payday===null||r.payday===undefined||r.payday==='')?AR_PAYOFF:num(r.payday);
@@ -1306,17 +1307,26 @@ function payPlan(){
     var w=wk[p]=wk[p]||{th:0,h:0};w.th+=boostVal(x,dep);w.h+=num(x.n)*num(x.each);
   });
   Object.keys(wk).forEach(function(p){if(wk[p].th>0)ev.push({d:+p,k:'pay',l:'Ariel check',v:wk[p].th,s:hrs(wk[p].h,1)+' paid hrs'})});
+  var first=!!num(I.ppFirst)&&debtLeft()>0,due=Math.max(t,d2n(I.ppDue)),lateRisk=0;
   var bills=[];
   [['airbnb','Airbnb, first month',num(I.airbnb),I.ppBook],['flight','Round-trip flight',num(I.flight),I.ppFlight]].forEach(function(x){
-    if(x[2]>0&&paidOf(x[0])<=0){var o={d:Math.max(t,d2n(x[3])),k:x[0],l:x[1],v:-x[2],cat:x[0]};bills.push(o);ev.push(o)}});
-  var ord={pay:0,airbnb:1,flight:2};ev.sort(function(a,b){return a.d-b.d||ord[a.k]-ord[b.k]});
-  var cash=M.est,left=debtLeft(),start=Math.max(t,d2n(I.ppStart)),floor=num(I.ppFloor),cap=num(I.ppMax),day=num(I.ppWeek)/7,last=t,rows=[],low=null,free=left<=0?t:null,atDep=null,late=0;
+    if(x[2]>0&&paidOf(x[0])<=0){var o={d:Math.max(t,d2n(x[3])),k:x[0],l:x[1],v:-x[2],cat:x[0]};bills.push(o);if(!first)ev.push(o)}});
+  if(first)ev.push({d:due,k:'due'});
+  var ord={pay:0,due:1,airbnb:1,flight:2};ev.sort(function(a,b){return a.d-b.d||ord[a.k]-ord[b.k]});
+  var cash=M.est,left=debtLeft(),start=Math.max(t,d2n(I.ppStart)),floor=num(I.ppFloor),cap=num(I.ppMax),day=num(I.ppWeek)/7,last=t,rows=[],low=null,free=left<=0?t:null,atDep=null,late=0,dueCash=null;
   function spend(to){var f=Math.max(0,Math.min(to,dep)-Math.min(last,dep));cash-=f*day;last=to}
+  /* School first: everything goes to the debt by the due date, then each trip bill gets paid as soon as a check covers it */
+  function payDebt(d){var can=Math.min(left,Math.floor(Math.max(0,cash)));if(can<left)can=Math.floor(can/10)*10;if(can<=0)return;
+    cash-=can;left=+(left-can).toFixed(2);rows.push({d:d,k:'debt',l:'School payment',s:left>0?money(left)+' left after':'Paid off',v:-can,cat:'debt',bal:cash});mark();if(left<=0)free=d}
+  function payBills(d){while(bills.length&&left<=0&&d>=bills[0].d&&cash>=-bills[0].v+PP_KEEP){var b=bills.shift();cash+=b.v;rows.push({d:d,k:b.k,l:b.l,v:b.v,cat:b.cat,bal:cash});mark()}}
   function mark(){if(low===null||cash<low.v)low={v:cash,d:last}}
   ev.forEach(function(e){
     if(atDep===null&&e.d>dep){spend(dep);atDep=cash}
-    spend(e.d);cash+=e.v;if(e.d>dep&&e.k==='pay')late+=e.v;
+    spend(e.d);
+    if(e.k==='due'){rows.forEach(function(x){if(x.k==='pay'&&x.d>due-4)lateRisk+=x.v});dueCash=cash;payDebt(e.d);payBills(e.d);return}
+    cash+=e.v;if(e.d>dep&&e.k==='pay')late+=e.v;
     rows.push({d:e.d,k:e.k,l:e.l,s:e.s,v:e.v,cat:e.cat,bal:cash});if(e.k!=='pay')mark();
+    if(first&&e.k==='pay'){if(e.d>due){payDebt(e.d);payBills(e.d)}return}
     if(e.k==='pay'&&left>0&&e.d>=start){
       var hold=bills.reduce(function(a,b){return a+(b.d>e.d?-b.v:0)},0),can=Math.min(left,cap>0?cap:left,cash-floor-hold);
       if(can<left)can=Math.floor(can/10)*10;
@@ -1326,7 +1336,7 @@ function payPlan(){
   if(atDep===null){spend(dep);atDep=cash}
   if(low===null||atDep<low.v)low={v:atDep,d:dep};
   var tb=trip(),prepaid=Math.min(num(I.airbnb),tb.monthly[0].total),stay=tb.col*tb.m-prepaid;
-  return {rows:rows,owe:debtLeft(),left:left,free:free,low:low,atDep:atDep,late:late,dep:dep,est:M.est,stay:stay,back:atDep+late-stay,cancelBy:dep-30,floor:floor,guess:r.payday===null||r.payday===undefined||r.payday==='',next:rows.filter(function(x){return x.k==='debt'})[0]||null};
+  return {rows:rows,owe:debtLeft(),left:left,free:free,low:low,atDep:atDep,late:late,dep:dep,est:M.est,stay:stay,back:atDep+late-stay,cancelBy:dep-30,floor:first?0:floor,first:first,due:due,slack:dueCash===null?null:+(dueCash-debtLeft()).toFixed(2),lateRisk:lateRisk,unpaid:first?bills.slice():[],guess:r.payday===null||r.payday===undefined||r.payday==='',next:rows.filter(function(x){return x.k==='debt'})[0]||null};
 }
 function payRows(list){
   return list.map(function(q){var jc=JOBC[q.job]||JOBC.Caf,dd=q.d-todayN();
@@ -2228,17 +2238,20 @@ payplan:function(){
       '<div class="row-val two"><b class="'+(x.v>0?'g':'')+'">'+(x.v>0?'+':'−')+money(Math.abs(x.v),0)+'</b><span'+(x.bal<P.floor-1?' class="r"':'')+'>'+money(x.bal,0)+' left</span></div></div>';
   }).join('');
   var body=sec('',hero+
-      vrow('Lowest you’d get',money(P.low.v,0),fmtD(P.low.d,'wmd')+(tight?'. That’s under your '+money(P.floor,0)+' floor':'. Stays above your '+money(P.floor,0)+' floor'),{vcls:tight?'r':'g'})+
+      vrow('Lowest you’d get',money(P.low.v,0),fmtD(P.low.d,'wmd')+(P.first?'. Tight, but school is out of the way':tight?'. That’s under your '+money(P.floor,0)+' floor':'. Stays above your '+money(P.floor,0)+' floor'),{vcls:tight?'r':P.first?'':'g'})+
+      (P.first&&P.slack!==null?vrow(P.slack>=0?'Spare on '+fmtD(P.due,'md'):'Short on '+fmtD(P.due,'md'),money(Math.abs(P.slack),0),P.slack>=0?'After paying all of school':'Pay what you have, then the rest from the next check',{vcls:P.slack>=0?'g':'r'}):'')+
+      (P.first&&P.slack!==null&&P.lateRisk>P.slack&&P.slack>=0?vrow('Extra money to aim for',money(P.lateRisk-P.slack,0),'If the check right before '+fmtD(P.due,'md')+' shows up late (New Year’s is a bank holiday), this covers it. eBay counts once it’s paid out'):'')+
       vrow('You land with',money(P.atDep,0),fmtD(P.dep,'md')+(P.late>0?', plus '+money(P.late,0)+' in late checks':''))+
       vrow('After '+hrs(I.weeks)+' weeks with no job',money(P.back,0),'Rent, food and the rest from Trip Budget',{strong:true,vcls:P.back>=num(I.cushion)?'g':'r'}),'',{tight:true})+
-    (tight||!ok?sec('','<div class="row"><div class="row-main"><div class="row-warn" style="margin:0">'+svg('warn')+(ok?'A bill lands before enough pay does. Move it later or lower the floor.':'There isn’t enough pay to clear this before you fly without going under your floor.')+'</div></div></div>','',{tight:true}):'')+
+    ((tight||!ok)&&!P.first||P.unpaid.length?sec('','<div class="row"><div class="row-main"><div class="row-warn" style="margin:0">'+svg('warn')+(P.unpaid.length?'Not covered before the last check: '+P.unpaid.map(function(x){return x.l.toLowerCase()}).join(', ')+'.':ok?'A bill lands before enough pay does. Move it later or lower the floor.':'There isn’t enough pay to clear this before you fly without going under your floor.')+'</div></div></div>','',{tight:true}):'')+
     sec('Payments',rows||vrow('Nothing coming up',null,'Log shifts or set a plan first'),'“Left” is what you’d have after each one, minus '+money(I.ppWeek,0)+' a week for everyday stuff. Tap a bill once you’ve paid it to log it.'+(P.guess?' Ariel’s payday is a guess (the Friday after each week) until you add the real one in Pay Rules.':''))+
-    sec('Your rules',numRow('inputs.ppFloor','Never go below','School payments stop here, so losing the job doesn’t leave you broke','$')+
+    sec('Order',toggleRow('inputs.ppFirst','School first',num(I.ppFirst)?'All of school by the date below, then the trip':'Trip first, school in chunks')+(num(I.ppFirst)?pillRow('inputs.ppDue','date','School paid by'):''))+
+    sec('Your rules',(num(I.ppFirst)?numRow('inputs.ppWeek','Everyday spending','Food, gas, small stuff','$/wk')+pillRow('inputs.ppBook','date','Airbnb: not before','Paid with the first check that covers it. Last full-refund day is usually '+fmtD(P.cancelBy,'md')+' (30 days before)')+pillRow('inputs.ppFlight','date','Flight: not before','Same, after the Airbnb'):numRow('inputs.ppFloor','Never go below','School payments stop here, so losing the job doesn’t leave you broke','$')+
       numRow('inputs.ppMax','Most per school payment','0 = no limit','$')+
       numRow('inputs.ppWeek','Everyday spending','Food, gas, small stuff','$/wk')+
       pillRow('inputs.ppStart','date','Start school payments')+
       pillRow('inputs.ppBook','date','Book the Airbnb','Most monthly stays: last full-refund day is '+fmtD(P.cancelBy,'md')+' (30 days before). Check the listing’s policy')+
-      pillRow('inputs.ppFlight','date','Buy the flight','After the refund date, so you’re sure'),
+      pillRow('inputs.ppFlight','date','Buy the flight','After the refund date, so you’re sure')),
       'Only counts pay from Ariel shifts and hours you’ve logged. Gifts, eBay and caf shifts you haven’t worked are left out.')+
     sec('',vrow('School balance',money(I.debt),'Before the payments you’ve logged',{act:'push',attrs:'data-view="inputs"',icon:'grad',color:'--tint'})+
       vrow('Pay Rules',null,'Change Ariel’s payday',{act:'push',attrs:'data-view="payrules"',icon:'doc',color:'--gray'}));
